@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Gola Junction — Admin & Menu Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f8fafc;
+    }
+    .glass-header {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white font-extrabold text-xl shadow-md">
+          🖥️
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold leading-tight text-slate-900">The Gola Junction — Admin</h1>
+          <p class="text-[11px] font-medium text-slate-500">Counter KDS • Customers • Menu Manager</p>
+        </div>
+      </div>
+
+      <!-- Admin Switcher Tabs -->
+      <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1 flex-wrap">
+        <button id="tabKds" onclick="switchView('kds')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-orange-600 shadow-sm transition-all relative">
+          🖥️ Counter KDS
+          <span id="kdsBadge" class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold shadow">0</span>
+        </button>
+        <button id="tabCustomers" onclick="switchView('customers')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-orange-600 transition-all">
+          📊 Customers
+        </button>
+        <button id="tabMenu" onclick="switchView('menu')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-orange-600 transition-all">
+          🍔 Menu Manager
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== COUNTER KDS VIEW ==================== -->
+  <main id="kdsView" class="max-w-5xl mx-auto px-4 pt-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Live Token Orders</h2>
+        <p class="text-xs text-slate-500">2-step flow: Order Received → Mark Order Ready → WhatsApp Msg.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="kdsTotalCount" class="bg-orange-100 text-orange-700 text-xs font-bold px-3 py-1.5 rounded-full">0 Active Orders</span>
+        <button onclick="playBeep()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">
+          🔔 Test Sound
+        </button>
+      </div>
+    </div>
+
+    <div id="kdsOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+    <div id="kdsEmpty" class="text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300">
+      <div class="text-4xl mb-2">🍧</div>
+      <p class="font-bold text-slate-700">No active token orders right now</p>
+      <p class="text-xs text-slate-500 mt-1">Orders placed from <b>index.html</b> in this browser will appear here live.</p>
+    </div>
+  </main>
+
+  <!-- ==================== CUSTOMERS & SALES VIEW ==================== -->
+  <main id="customersView" class="hidden max-w-5xl mx-auto px-4 pt-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">📊 Customers & Sales Data</h2>
+        <p class="text-xs text-slate-500">Saved automatically in this browser (refresh safe).</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="exportCustomersCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+          📥 Export CSV (Excel)
+        </button>
+        <button onclick="clearSavedData()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold px-3 py-2 rounded-xl">
+          Clear Data
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3 mb-4">
+      <div class="bg-white p-3.5 rounded-2xl border border-orange-100 shadow-sm">
+        <p class="text-[11px] font-semibold text-slate-500">Total Sales</p>
+        <p id="statTotalSales" class="text-xl font-extrabold text-orange-600 mt-0.5">₹0</p>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border border-orange-100 shadow-sm">
+        <p class="text-[11px] font-semibold text-slate-500">Total Orders</p>
+        <p id="statTotalOrders" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border border-orange-100 shadow-sm">
+        <p class="text-[11px] font-semibold text-slate-500">Unique Customers</p>
+        <p id="statUniqueCustomers" class="text-xl font-extrabold text-emerald-600 mt-0.5">0</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-5">
+      <div class="px-4 py-3 border-b border-slate-100 bg-slate-50">
+        <h3 class="text-xs font-extrabold text-slate-700 uppercase tracking-wide">Customer-wise Summary</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-orange-50 text-slate-600 font-bold border-b border-orange-100">
+            <tr>
+              <th class="px-4 py-2.5">Name</th>
+              <th class="px-4 py-2.5">Phone</th>
+              <th class="px-4 py-2.5">Orders</th>
+              <th class="px-4 py-2.5">Total Spend</th>
+              <th class="px-4 py-2.5">Last Order</th>
+            </tr>
+          </thead>
+          <tbody id="customersTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <p id="customersEmpty" class="text-center text-xs text-slate-500 py-8">No customer records saved yet.</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 bg-slate-50">
+        <h3 class="text-xs font-extrabold text-slate-700 uppercase tracking-wide">All Order History</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-100">
+            <tr>
+              <th class="px-4 py-2.5">Token</th>
+              <th class="px-4 py-2.5">Date & Time</th>
+              <th class="px-4 py-2.5">Customer</th>
+              <th class="px-4 py-2.5">Items</th>
+              <th class="px-4 py-2.5">Payment</th>
+              <th class="px-4 py-2.5 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="ordersHistoryBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <p id="historyEmpty" class="text-center text-xs text-slate-500 py-8">No orders placed yet.</p>
+    </div>
+  </main>
+
+  <!-- ==================== MENU MANAGER VIEW ==================== -->
+  <main id="menuView" class="hidden max-w-5xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- 1. Manage Menu Items -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+      <h2 class="text-base font-extrabold text-slate-900 mb-1">🍧 Menu Items (Add / Edit Price / Sold Out / Delete)</h2>
+      <p class="text-[11px] text-slate-500 mb-3">Tap <b>Mark Sold Out</b> when an item finishes; tap again to bring it back.</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-3">
+        <input id="newItemName" type="text" placeholder="Item name (e.g. Chocolate Dish)" class="border border-slate-300 rounded-xl px-3 py-2 text-xs sm:col-span-2 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+        <input id="newItemPrice" type="number" placeholder="Price (₹)" class="border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400" />
+        <select id="newItemType" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-orange-400">
+          <option value="gola">Gola (1–4 Flavours)</option>
+          <option value="dish">Dish (Flavours + Toppings)</option>
+          <option value="slush">Slush (1 Flavour)</option>
+          <option value="dudhiyu">Dudhiyu (1 Flavour)</option>
+        </select>
+      </div>
+      <button onclick="addMenuItem()" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm mb-4">
+        + Add Menu Item
+      </button>
+
+      <div id="adminMenuItemsList" class="divide-y divide-slate-100 border-t border-slate-100"></div>
+    </section>
+
+    <!-- 2. Manage Gola & Dish Flavours -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+      <h2 class="text-base font-extrabold text-slate-900 mb-3">🍇 Gola & Dish Flavours (1–4 Select)</h2>
+      <div class="flex flex-wrap gap-2 mb-4">
+        <input id="newFlavourEmoji" type="text" placeholder="Emoji (e.g. 🫐)" class="w-28 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400" />
+        <input id="newFlavourName" type="text" placeholder="Flavour name (e.g. Blueberry)" class="flex-1 min-w-[160px] border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400" />
+        <button onclick="addFlavour('gola')" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm">
+          + Add Gola Flavour
+        </button>
+      </div>
+      <div id="adminFlavoursList" class="flex flex-wrap gap-2"></div>
+    </section>
+
+    <!-- 3. Manage Slush Flavours -->
+    <section class="bg-white rounded-2xl border border-sky-200 shadow-sm p-4">
+      <h2 class="text-base font-extrabold text-slate-900 mb-3">🧊 Slush Flavours (1 Select)</h2>
+      <div class="flex flex-wrap gap-2 mb-4">
+        <input id="newSlushEmoji" type="text" placeholder="Emoji (e.g. 🍏)" class="w-28 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400" />
+        <input id="newSlushName" type="text" placeholder="Slush flavour (e.g. Blue Lagoon)" class="flex-1 min-w-[160px] border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400" />
+        <button onclick="addFlavour('slush')" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm">
+          + Add Slush Flavour
+        </button>
+      </div>
+      <div id="adminSlushFlavoursList" class="flex flex-wrap gap-2"></div>
+    </section>
+
+    <!-- 4. Manage Dudhiyu Flavours -->
+    <section class="bg-white rounded-2xl border border-amber-200 shadow-sm p-4">
+      <h2 class="text-base font-extrabold text-slate-900 mb-3">🥛 Kathiyawadi Dudhiyu Flavours (1 Select)</h2>
+      <div class="flex flex-wrap gap-2 mb-4">
+        <input id="newDudhiyuEmoji" type="text" placeholder="Emoji (e.g. 👑)" class="w-28 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <input id="newDudhiyuName" type="text" placeholder="Dudhiyu flavour (e.g. Kesar Pista)" class="flex-1 min-w-[160px] border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <button onclick="addFlavour('dudhiyu')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm">
+          + Add Dudhiyu Flavour
+        </button>
+      </div>
+      <div id="adminDudhiyuFlavoursList" class="flex flex-wrap gap-2"></div>
+    </section>
+
+    <!-- 5. Manage Dish Extra Toppings -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+      <h2 class="text-base font-extrabold text-slate-900 mb-1">🥜 Extra Toppings (Dish Only)</h2>
+      <p class="text-[11px] text-slate-500 mb-3">Edit topping price directly or tap <b>Mark Sold Out</b>.</p>
+
+      <div class="flex flex-wrap gap-2 mb-4">
+        <input id="newToppingName" type="text" placeholder="Topping name (e.g. Extra Cheese)" class="flex-1 min-w-[160px] border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400" />
+        <input id="newToppingPrice" type="number" placeholder="Price (₹)" class="w-28 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400" />
+        <button onclick="addTopping()" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm">
+          + Add Topping
+        </button>
+      </div>
+      <div id="adminToppingsList" class="divide-y divide-slate-100 border-t border-slate-100"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY_ORDERS = "tgj_orders_v1";
+    const STORAGE_KEY_TOKEN = "tgj_next_token_v1";
+    const STORAGE_KEY_MENU = "tgj_menu_v1";
+    const STORAGE_KEY_FLAVOURS = "tgj_flavours_v1";
+    const STORAGE_KEY_SLUSH_FLAVOURS = "tgj_slush_flavours_v1";
+    const STORAGE_KEY_DUDHIYU_FLAVOURS = "tgj_dudhiyu_flavours_v1";
+    const STORAGE_KEY_TOPPINGS = "tgj_toppings_v1";
+
+    const defaultMenuItems = [
+      { id: 1, name: "Stick gola (chuski)", type: "gola", isDish: false, multiFlavour: true, price: 50, soldOut: false },
+      { id: 2, name: "Malai stick gola (malai chuski)", type: "gola", isDish: false, multiFlavour: true, price: 70, soldOut: false },
+      { id: 3, name: "Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 100, soldOut: false },
+      { id: 4, name: "Malai Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 130, soldOut: false },
+      { id: 5, name: "Rajwadi Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 150, soldOut: false },
+      { id: 6, name: "Special Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 180, soldOut: false },
+      { id: 7, name: "Slush", type: "slush", isDish: false, multiFlavour: true, price: 70, soldOut: false },
+      { id: 8, name: "Kathiyawadi Dudhiyu", type: "dudhiyu", isDish: false, multiFlavour: true, price: 60, soldOut: false }
+    ];
+
+    const defaultFlavoursList = [
+      { name: "Kala Khatta", emoji: "🍇", soldOut: false },
+      { name: "Rose", emoji: "🌹", soldOut: false },
+      { name: "Khas", emoji: "🌿", soldOut: false },
+      { name: "Mango", emoji: "🥭", soldOut: false },
+      { name: "Orange", emoji: "🍊", soldOut: false },
+      { name: "Pineapple", emoji: "🍍", soldOut: false },
+      { name: "Kachhi Keri", emoji: "🍋", soldOut: false },
+      { name: "Chocolate", emoji: "🍫", soldOut: false }
+    ];
+
+    const defaultSlushFlavours = [
+      { name: "Kala Khatta", emoji: "🍇", soldOut: false },
+      { name: "Blue Lagoon", emoji: "🧊", soldOut: false },
+      { name: "Green Apple", emoji: "🍏", soldOut: false },
+      { name: "Mango", emoji: "🥭", soldOut: false },
+      { name: "Orange", emoji: "🍊", soldOut: false },
+      { name: "Mint Mojito", emoji: "🌿", soldOut: false }
+    ];
+
+    const defaultDudhiyuFlavours = [
+      { name: "Classic Dudhiyu", emoji: "🥛", soldOut: false },
+      { name: "Rajwadi Dudhiyu", emoji: "👑", soldOut: false },
+      { name: "Rose Dudhiyu", emoji: "🌹", soldOut: false },
+      { name: "Kesar Pista", emoji: "✨", soldOut: false },
+      { name: "Dry Fruit Dudhiyu", emoji: "🥜", soldOut: false }
+    ];
+
+    const defaultToppingsList = [
+      { name: "Extra Mava", price: 30, soldOut: false },
+      { name: "Extra Fresh Cream", price: 25, soldOut: false },
+      { name: "Extra Choco Chips", price: 20, soldOut: false },
+      { name: "Dry Fruits Mix", price: 35, soldOut: false }
+    ];
+
+    let orders = [];
+    let menuItems = [];
+    let flavoursList = [];
+    let slushFlavoursList = [];
+    let dudhiyuFlavoursList = [];
+    let toppingsList = [];
+    let lastCount = 0;
+
+    function loadSavedData() {
+      try {
+        const savedOrders = localStorage.getItem(STORAGE_KEY_ORDERS);
+        orders = savedOrders ? JSON.parse(savedOrders) : [];
+      } catch (e) { orders = []; }
+    }
+
+    function loadMenuData() {
+      try {
+        const m = localStorage.getItem(STORAGE_KEY_MENU);
+        menuItems = m ? JSON.parse(m) : [...defaultMenuItems];
+        const f = localStorage.getItem(STORAGE_KEY_FLAVOURS);
+        flavoursList = f ? JSON.parse(f) : [...defaultFlavoursList];
+        const sf = localStorage.getItem(STORAGE_KEY_SLUSH_FLAVOURS);
+        slushFlavoursList = sf ? JSON.parse(sf) : [...defaultSlushFlavours];
+        const df = localStorage.getItem(STORAGE_KEY_DUDHIYU_FLAVOURS);
+        dudhiyuFlavoursList = df ? JSON.parse(df) : [...defaultDudhiyuFlavours];
+        const t = localStorage.getItem(STORAGE_KEY_TOPPINGS);
+        toppingsList = t ? JSON.parse(t) : [...defaultToppingsList];
+      } catch (e) {
+        menuItems = [...defaultMenuItems];
+        flavoursList = [...defaultFlavoursList];
+        slushFlavoursList = [...defaultSlushFlavours];
+        dudhiyuFlavoursList = [...defaultDudhiyuFlavours];
+        toppingsList = [...defaultToppingsList];
+      }
+    }
+
+    function saveData() {
+      try { localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders)); } catch (e) {}
+    }
+
+    function saveMenuData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(menuItems));
+        localStorage.setItem(STORAGE_KEY_FLAVOURS, JSON.stringify(flavoursList));
+        localStorage.setItem(STORAGE_KEY_SLUSH_FLAVOURS, JSON.stringify(slushFlavoursList));
+        localStorage.setItem(STORAGE_KEY_DUDHIYU_FLAVOURS, JSON.stringify(dudhiyuFlavoursList));
+        localStorage.setItem(STORAGE_KEY_TOPPINGS, JSON.stringify(toppingsList));
+      } catch (e) {}
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.2;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 250);
+      } catch (e) {}
+    }
+
+    function switchView(view) {
+      const kds = document.getElementById("kdsView");
+      const custs = document.getElementById("customersView");
+      const menu = document.getElementById("menuView");
+      const tKds = document.getElementById("tabKds");
+      const tCusts = document.getElementById("tabCustomers");
+      const tMenu = document.getElementById("tabMenu");
+
+      const activeClass = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-orange-600 shadow-sm transition-all relative";
+      const idleClass = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-orange-600 transition-all relative";
+
+      kds.classList.add("hidden");
+      custs.classList.add("hidden");
+      menu.classList.add("hidden");
+      tKds.className = idleClass;
+      tCusts.className = idleClass;
+      tMenu.className = idleClass;
+
+      if (view === "kds") {
+        kds.classList.remove("hidden");
+        tKds.className = activeClass;
+        renderKDS();
+      } else if (view === "customers") {
+        custs.classList.remove("hidden");
+        tCusts.className = activeClass;
+        renderCustomersReport();
+      } else {
+        menu.classList.remove("hidden");
+        tMenu.className = activeClass;
+        renderMenuManager();
+      }
+    }
+
+    // ---- MENU MANAGER FUNCTIONS ----
+    function renderFlavourChips(list, category, defaultEmoji, normalClasses) {
+      return list.map((f, idx) => `
+        <div class="inline-flex items-center gap-1.5 border px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+          f.soldOut ? "bg-red-50 border-red-300 text-red-600 line-through opacity-85" : normalClasses
+        }">
+          <span>${f.emoji || defaultEmoji} ${f.name}</span>
+          <button onclick="toggleFlavourSoldOut('${category}', ${idx})" class="ml-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full no-underline ${
+            f.soldOut ? "bg-red-600 text-white" : "bg-white/80 border border-slate-300 text-slate-600 hover:text-red-600"
+          }">${f.soldOut ? "Sold Out ✓" : "Mark Sold Out"}</button>
+          <button onclick="deleteFlavour('${category}', ${idx})" class="text-red-500 hover:text-red-700 font-extrabold ml-0.5">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function renderMenuManager() {
+      loadMenuData();
+      document.getElementById("adminMenuItemsList").innerHTML = menuItems.map((item, idx) => `
+        <div class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs ${item.soldOut ? "opacity-75" : ""}">
+          <div class="min-w-0">
+            <span class="font-bold text-slate-900 ${item.soldOut ? "line-through text-slate-400" : ""}">${idx + 1}) ${item.name}</span>
+            <span class="ml-1.5 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${item.type}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <span class="font-bold text-slate-500">₹</span>
+            <input id="priceInput_${item.id}" type="number" value="${item.price}" class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-xs font-extrabold text-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+            <button id="savePriceBtn_${item.id}" onclick="updateMenuItemPrice(${item.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg">Save</button>
+            <button onclick="toggleItemSoldOut(${item.id})" class="font-bold px-2.5 py-1 rounded-lg border transition-all ${
+              item.soldOut ? "bg-red-600 border-red-600 text-white" : "bg-red-50 border-red-200 text-red-600 hover:bg-red-100"
+            }">${item.soldOut ? "Sold Out ✓" : "Mark Sold Out"}</button>
+            <button onclick="deleteMenuItem(${item.id})" class="text-red-500 hover:bg-red-50 font-bold px-2 py-1 rounded-lg">Delete</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("adminFlavoursList").innerHTML = renderFlavourChips(
+        flavoursList, "gola", "🍧", "bg-orange-50 border-orange-200 text-orange-800"
+      );
+      document.getElementById("adminSlushFlavoursList").innerHTML = renderFlavourChips(
+        slushFlavoursList, "slush", "🧊", "bg-sky-50 border-sky-200 text-sky-800"
+      );
+      document.getElementById("adminDudhiyuFlavoursList").innerHTML = renderFlavourChips(
+        dudhiyuFlavoursList, "dudhiyu", "🥛", "bg-amber-50 border-amber-200 text-amber-800"
+      );
+
+      document.getElementById("adminToppingsList").innerHTML = toppingsList.map((t, idx) => `
+        <div class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs ${t.soldOut ? "opacity-75" : ""}">
+          <span class="font-bold text-slate-800 ${t.soldOut ? "line-through text-slate-400" : ""}">${t.name}</span>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <span class="font-bold text-slate-500">+₹</span>
+            <input id="toppingPriceInput_${idx}" type="number" value="${t.price}" class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-xs font-extrabold text-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+            <button id="saveToppingBtn_${idx}" onclick="updateToppingPrice(${idx})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg">Save</button>
+            <button onclick="toggleToppingSoldOut(${idx})" class="font-bold px-2.5 py-1 rounded-lg border transition-all ${
+              t.soldOut ? "bg-red-600 border-red-600 text-white" : "bg-red-50 border-red-200 text-red-600 hover:bg-red-100"
+            }">${t.soldOut ? "Sold Out ✓" : "Mark Sold Out"}</button>
+            <button onclick="deleteTopping(${idx})" class="text-red-500 hover:bg-red-50 font-bold px-2 py-1 rounded-lg">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleItemSoldOut(id) {
+      const item = menuItems.find(i => i.id === id);
+      if (!item) return;
+      item.soldOut = !item.soldOut;
+      saveMenuData();
+      renderMenuManager();
+    }
+
+    function toggleFlavourSoldOut(category, idx) {
+      let list = flavoursList;
+      if (category === "slush") list = slushFlavoursList;
+      else if (category === "dudhiyu") list = dudhiyuFlavoursList;
+      if (!list[idx]) return;
+      list[idx].soldOut = !list[idx].soldOut;
+      saveMenuData();
+      renderMenuManager();
+    }
+
+    function toggleToppingSoldOut(idx) {
+      if (!toppingsList[idx]) return;
+      toppingsList[idx].soldOut = !toppingsList[idx].soldOut;
+      saveMenuData();
+      renderMenuManager();
+    }
+
+    function updateMenuItemPrice(id) {
+      const input = document.getElementById(`priceInput_${id}`);
+      const newPrice = parseInt(input.value, 10);
+      if (isNaN(newPrice) || newPrice <= 0) {
+        alert("Please enter a valid price!");
+        return;
+      }
+      const item = menuItems.find(i => i.id === id);
+      if (item) {
+        item.price = newPrice;
+        saveMenuData();
+        const btn = document.getElementById(`savePriceBtn_${id}`);
+        btn.textContent = "Saved ✓";
+        setTimeout(() => { btn.textContent = "Save"; }, 1200);
+      }
+    }
+
+    function updateToppingPrice(idx) {
+      const input = document.getElementById(`toppingPriceInput_${idx}`);
+      const newPrice = parseInt(input.value, 10);
+      if (isNaN(newPrice) || newPrice < 0) {
+        alert("Please enter a valid price!");
+        return;
+      }
+      if (toppingsList[idx]) {
+        toppingsList[idx].price = newPrice;
+        saveMenuData();
+        const btn = document.getElementById(`saveToppingBtn_${idx}`);
+        btn.textContent = "Saved ✓";
+        setTimeout(() => { btn.textContent = "Save"; }, 1200);
+      }
+    }
+
+    function addMenuItem() {
+      const name = document.getElementById("newItemName").value.trim();
+      const price = parseInt(document.getElementById("newItemPrice").value, 10);
+      const type = document.getElementById("newItemType").value;
+      if (!name || isNaN(price) || price <= 0) {
+        alert("Please enter a valid item name and price!");
+        return;
+      }
+      const nextId = menuItems.length ? Math.max(...menuItems.map(i => i.id)) + 1 : 1;
+      menuItems.push({
+        id: nextId,
+        name,
+        type,
+        isDish: type === "dish",
+        multiFlavour: true,
+        price,
+        soldOut: false
+      });
+      saveMenuData();
+      document.getElementById("newItemName").value = "";
+      document.getElementById("newItemPrice").value = "";
+      renderMenuManager();
+    }
+
+    function deleteMenuItem(id) {
+      menuItems = menuItems.filter(i => i.id !== id);
+      saveMenuData();
+      renderMenuManager();
+    }
+
+    function addFlavour(category) {
+      let nameEl, emojiEl, list, defaultEmoji;
+      if (category === "slush") {
+        nameEl = document.getElementById("newSlushName");
+        emojiEl = document.getElementById("newSlushEmoji");
+        list = slushFlavoursList;
+        defaultEmoji = "🧊";
+      } else if (category === "dudhiyu") {
+        nameEl = document.getElementById("newDudhiyuName");
+        emojiEl = document.getElementById("newDudhiyuEmoji");
+        list = dudhiyuFlavoursList;
+        defaultEmoji = "🥛";
+      } else {
+        nameEl = document.getElementById("newFlavourName");
+        emojiEl = document.getElementById("newFlavourEmoji");
+        list = flavoursList;
+        defaultEmoji = "🍧";
+      }
+
+      const name = nameEl.value.trim();
+      const emoji = emojiEl.value.trim() || defaultEmoji;
+      if (!name) {
+        alert("Please enter a flavour name!");
+        return;
+      }
+      list.push({ name, emoji, soldOut: false });
+      saveMenuData();
+      nameEl.value = "";
+      emojiEl.value = "";
+      renderMenuManager();
+    }
+
+    function deleteFlavour(category, idx) {
+      if (category === "slush") slushFlavoursList.splice(idx, 1);
+      else if (category === "dudhiyu") dudhiyuFlavoursList.splice(idx, 1);
+      else flavoursList.splice(idx, 1);
+      saveMenuData();
+      renderMenuManager();
+    }
+
+    function addTopping() {
+      const name = document.getElementById("newToppingName").value.trim();
+      const price = parseInt(document.getElementById("newToppingPrice").value, 10);
+      if (!name || isNaN(price) || price < 0) {
+        alert("Please enter a valid topping name and price!");
+        return;
+      }
+      toppingsList.push({ name, price, soldOut: false });
+      saveMenuData();
+      document.getElementById("newToppingName").value = "";
+      document.getElementById("newToppingPrice").value = "";
+      renderMenuManager();
+    }
+
+    function deleteTopping(idx) {
+      toppingsList.splice(idx, 1);
+      saveMenuData();
+      renderMenuManager();
+    }
+
+    // ---- KDS FUNCTIONS ----
+    function updateKdsBadge() {
+      const active = orders.filter(o => o.status !== "Completed").length;
+      const badge = document.getElementById("kdsBadge");
+      if (active > 0) {
+        badge.textContent = active;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+      document.getElementById("kdsTotalCount").textContent = `${active} Active Orders`;
+    }
+
+    function sendWhatsAppReady(token) {
+      const o = orders.find(x => x.token === token);
+      if (!o) return;
+      const msg = `Hello ${o.customerName}! Tamaru Token #${o.token} (₹${o.total}) ready che. Krupaya The Gola Junction counter par thi lai lo. 🍧`;
+      const url = `https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
+    }
+
+    function updateOrderStatus(token, newStatus) {
+      loadSavedData();
+      const order = orders.find(o => o.token === token);
+      if (order) {
+        order.status = newStatus;
+        if (newStatus === "Ready") playBeep();
+        saveData();
+      }
+      renderKDS();
+      updateKdsBadge();
+    }
+
+    function renderKDS() {
+      loadSavedData();
+      const grid = document.getElementById("kdsOrdersGrid");
+      const empty = document.getElementById("kdsEmpty");
+      const activeOrders = orders.filter(o => o.status !== "Completed");
+
+      if (activeOrders.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        updateKdsBadge();
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = activeOrders.map(o => `
+        <div class="bg-white rounded-2xl border-2 p-4 shadow-sm ${
+          o.status === "New" ? "border-amber-400" : "border-emerald-500"
+        }">
+          <div class="flex items-start justify-between border-b border-slate-100 pb-2.5 mb-2.5">
+            <div>
+              <p class="text-[10px] font-bold uppercase text-slate-400">Token</p>
+              <p class="text-2xl font-extrabold text-slate-900 leading-none">#${o.token}</p>
+              <p class="text-xs font-semibold text-slate-700 mt-1">${o.customerName}</p>
+              <p class="text-[11px] font-medium text-slate-500">📞 ${o.customerPhone} • ${o.time}</p>
+            </div>
+            <div class="text-right space-y-1">
+              <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                o.status === "New" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"
+              }">${o.status === "New" ? "Order Received" : "Order Ready"}</span>
+              <br />
+              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                o.paymentMethod === "UPI" ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-700"
+              }">${o.paymentMethod === "UPI" ? "📲 UPI" : "💵 Cash"} • ₹${o.total}</span>
+            </div>
+          </div>
+          <div class="space-y-1.5 mb-3">
+            ${o.items.map(i => `
+              <div class="text-xs">
+                <p class="font-bold text-slate-800">${i.qty}× ${i.name}</p>
+                ${i.flavours && i.flavours.length ? `<p class="text-[11px] text-slate-600">Flavours: ${i.flavours.join(", ")}</p>` : ""}
+                ${i.toppings && i.toppings.length ? `<p class="text-[11px] text-slate-500">+ ${i.toppings.join(", ")}</p>` : ""}
+              </div>
+            `).join("")}
+          </div>
+          <div class="flex flex-col gap-2">
+            ${o.status === "New" ? `<button onclick="updateOrderStatus(${o.token}, 'Ready')" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl">✅ Mark Order Ready</button>` : ""}
+            ${o.status === "Ready" ? `
+              <button onclick="sendWhatsAppReady(${o.token})" class="w-full bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2 rounded-xl">📲 Send WhatsApp Ready Msg</button>
+              <button onclick="updateOrderStatus(${o.token}, 'Completed')" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-2 rounded-xl">Complete & Clear</button>
+            ` : ""}
+          </div>
+        </div>
+      `).join("");
+      updateKdsBadge();
+    }
+
+    // ---- CUSTOMERS & EXPORT ----
+    function renderCustomersReport() {
+      loadSavedData();
+      const totalSales = orders.reduce((s, o) => s + o.total, 0);
+      const custMap = {};
+
+      orders.forEach(o => {
+        const key = o.customerPhone;
+        if (!custMap[key]) {
+          custMap[key] = {
+            name: o.customerName,
+            phone: o.customerPhone,
+            ordersCount: 0,
+            totalSpend: 0,
+            lastOrder: o.items.map(i => i.name).join(", ")
+          };
+        }
+        custMap[key].ordersCount += 1;
+        custMap[key].totalSpend += o.total;
+      });
+
+      const customers = Object.values(custMap);
+
+      document.getElementById("statTotalSales").textContent = `₹${totalSales}`;
+      document.getElementById("statTotalOrders").textContent = orders.length;
+      document.getElementById("statUniqueCustomers").textContent = customers.length;
+
+      const cBody = document.getElementById("customersTableBody");
+      const cEmpty = document.getElementById("customersEmpty");
+      if (customers.length === 0) {
+        cBody.innerHTML = "";
+        cEmpty.classList.remove("hidden");
+      } else {
+        cEmpty.classList.add("hidden");
+        cBody.innerHTML = customers.map(c => `
+          <tr>
+            <td class="px-4 py-2.5 font-bold text-slate-900">${c.name}</td>
+            <td class="px-4 py-2.5 text-slate-600">${c.phone}</td>
+            <td class="px-4 py-2.5 font-bold text-slate-700">${c.ordersCount}</td>
+            <td class="px-4 py-2.5 font-extrabold text-orange-600">₹${c.totalSpend}</td>
+            <td class="px-4 py-2.5 text-slate-500 max-w-[180px] truncate">${c.lastOrder}</td>
+          </tr>
+        `).join("");
+      }
+
+      const hBody = document.getElementById("ordersHistoryBody");
+      const hEmpty = document.getElementById("historyEmpty");
+      if (orders.length === 0) {
+        hBody.innerHTML = "";
+        hEmpty.classList.remove("hidden");
+      } else {
+        hEmpty.classList.add("hidden");
+        hBody.innerHTML = orders.map(o => `
+          <tr>
+            <td class="px-4 py-2.5 font-extrabold text-slate-900">#${o.token}</td>
+            <td class="px-4 py-2.5 text-slate-500 whitespace-nowrap">${o.date || ""} ${o.time || ""}</td>
+            <td class="px-4 py-2.5"><b>${o.customerName}</b><br><span class="text-[10px] text-slate-500">${o.customerPhone}</span></td>
+            <td class="px-4 py-2.5 text-slate-600">${o.items.map(i => `${i.qty}× ${i.name}`).join(", ")}</td>
+            <td class="px-4 py-2.5 font-bold ${o.paymentMethod === "UPI" ? "text-indigo-600" : "text-slate-600"}">${o.paymentMethod || "Cash"}</td>
+            <td class="px-4 py-2.5 text-right font-extrabold text-orange-600">₹${o.total}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function exportCustomersCSV() {
+      loadSavedData();
+      if (!orders || orders.length === 0) {
+        alert("Haji koi order save nathi thayo! Pehla index.html mathi 1 order place karo.");
+        return;
+      }
+
+      const headers = ["Token", "Date", "Time", "Customer Name", "Phone", "Payment", "Items", "Total Amount"];
+      const rows = orders.map(o => [
+        `#${o.token}`,
+        o.date || "",
+        o.time || "",
+        `"${String(o.customerName || "").replace(/"/g, '""')}"`,
+        `="${String(o.customerPhone || "")}"`,
+        o.paymentMethod || "Cash",
+        `"${(o.items || []).map(i => `${i.qty}x ${i.name}`).join("; ").replace(/"/g, '""')}"`,
+        o.total || 0
+      ]);
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "The_Gola_Junction_Customers.csv";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 200);
+    }
+
+    function clearSavedData() {
+      if (!confirm("Are you sure you want to delete all saved customer & order data?")) return;
+      orders = [];
+      localStorage.setItem(STORAGE_KEY_ORDERS, "[]");
+      localStorage.setItem(STORAGE_KEY_TOKEN, "101");
+      renderKDS();
+      renderCustomersReport();
+    }
+
+    window.addEventListener("storage", () => {
+      loadSavedData();
+      if (orders.length > lastCount) playBeep();
+      lastCount = orders.length;
+      renderKDS();
+      if (!document.getElementById("customersView").classList.contains("hidden")) {
+        renderCustomersReport();
+      }
+    });
+
+    loadSavedData();
+    loadMenuData();
+    lastCount = orders.length;
+    renderKDS();
+  </script>
+</body>
+</html>

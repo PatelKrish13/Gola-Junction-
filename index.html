@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Gola Junction — Order Menu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #fff7ed;
+    }
+    .glass-header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.05); opacity: 0.4; }
+      100% { transform: scale(0.95); opacity: 0.9; }
+    }
+    .animate-pulse-slow { animation: pulse-ring 2s infinite; }
+  </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+  <!-- Top Header with Language Switcher & History -->
+  <header class="sticky top-0 z-40 glass-header border-b border-orange-200 shadow-sm">
+    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-pink-500 to-purple-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md shrink-0">
+          🍧
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-extrabold leading-tight text-slate-900 truncate">The Gola Junction</h1>
+          <p id="headerSub" class="text-[9px] font-medium text-orange-600 truncate">Smart QR • Token Order</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- History Button -->
+        <button onclick="openCustomerHistory()" class="px-2 py-1.5 rounded-xl bg-slate-900 text-white text-[10px] font-bold shadow-sm">
+          📜 History
+        </button>
+        <!-- 3-Language Switcher -->
+        <div class="flex bg-orange-100 p-0.5 rounded-xl border border-orange-200">
+          <button id="langBtn_en" onclick="setLanguage('en')" class="px-1.5 py-1 rounded-lg text-[10px] font-extrabold bg-white text-orange-600 shadow-sm transition-all">EN</button>
+          <button id="langBtn_gu" onclick="setLanguage('gu')" class="px-1.5 py-1 rounded-lg text-[10px] font-extrabold text-slate-600 transition-all">ગુજ</button>
+          <button id="langBtn_hi" onclick="setLanguage('hi')" class="px-1.5 py-1 rounded-lg text-[10px] font-extrabold text-slate-600 transition-all">हिं</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CUSTOMER VIEW ==================== -->
+  <main class="max-w-md mx-auto px-4 pt-4">
+
+    <!-- Common QR Welcome Banner -->
+    <div class="bg-gradient-to-r from-orange-500 via-rose-500 to-purple-600 rounded-2xl p-4 text-white shadow-lg mb-4 flex items-center justify-between">
+      <div>
+        <span id="bannerTag" class="inline-block bg-white/20 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1">Single Common QR</span>
+        <h2 id="bannerTitle" class="text-lg font-extrabold">Order Your Gola!</h2>
+        <p id="bannerSub" class="text-xs text-white/90 mt-0.5">Choose your flavours in one tap & get instant Token #.</p>
+      </div>
+      <div class="bg-white text-slate-800 p-2 rounded-xl text-center shrink-0 shadow">
+        <div class="text-2xl leading-none">🎟️</div>
+        <div id="bannerTokenLabel" class="text-[9px] font-bold mt-1 text-orange-600">TOKEN</div>
+      </div>
+    </div>
+
+    <!-- Digital Token Screenshot Card & Live Tracker -->
+    <div id="liveTracker" class="hidden bg-white rounded-2xl border-2 border-dashed border-orange-400 p-4 mb-5 shadow-lg">
+      <div class="flex items-start justify-between mb-2 border-b border-orange-100 pb-2.5">
+        <div>
+          <p id="trackerTitle" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Digital Token Card</p>
+          <p id="trackerToken" class="text-3xl font-extrabold text-orange-600 leading-none mt-0.5">#101</p>
+        </div>
+        <div class="text-right space-y-1">
+          <span id="trackerStatusBadge" class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 animate-pulse-slow">
+            ⏳ Order Received
+          </span>
+          <br />
+          <span id="trackerOrderType" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-700">
+            🍽️ Dine-In
+          </span>
+        </div>
+      </div>
+
+      <p id="trackerName" class="text-xs font-semibold text-slate-700 mb-1.5"></p>
+      <div id="trackerItemsList" class="text-[11px] text-slate-600 bg-orange-50/70 rounded-xl p-2.5 mb-2.5 space-y-1"></div>
+      <p id="trackerNote" class="hidden text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mb-3"></p>
+
+      <div class="grid grid-cols-2 gap-2 text-center text-[11px] font-bold mb-3">
+        <div id="stepNew" class="py-2 rounded-lg bg-orange-500 text-white">1. Order Received</div>
+        <div id="stepReady" class="py-2 rounded-lg bg-slate-100 text-slate-400">2. Order Ready</div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="reDownloadBill(lastCustomerToken)" class="bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold py-2.5 rounded-xl shadow-sm">
+          📥 Download Bill
+        </button>
+        <button id="whatsappReceiptBtn" onclick="sendCustomerWhatsAppReceipt()" class="bg-green-600 hover:bg-green-700 text-white text-[11px] font-bold py-2.5 rounded-xl shadow-sm">
+          📲 WhatsApp Bill
+        </button>
+      </div>
+    </div>
+
+    <!-- Vertical Menu Cards -->
+    <div id="menuList" class="space-y-3"></div>
+  </main>
+
+  <!-- ==================== FLOATING CART BAR ==================== -->
+  <div id="cartBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-40">
+    <button onclick="openCheckout()" class="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-2xl px-4 py-3.5 shadow-xl flex items-center justify-between transition-all">
+      <div class="flex items-center gap-2.5">
+        <span id="cartCount" class="bg-orange-500 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg">0</span>
+        <span id="cartBtnLabel" class="text-sm font-bold">View Cart & Pay</span>
+      </div>
+      <span id="cartTotal" class="text-sm font-extrabold text-orange-400">₹0</span>
+    </button>
+  </div>
+
+  <!-- ==================== 1-STEP FLAVOURS + TOPPINGS POPUP ==================== -->
+  <div id="customModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-start justify-between mb-2">
+        <div>
+          <h3 id="modalItemTitle" class="text-lg font-extrabold text-slate-900">Select Flavours</h3>
+          <p id="modalSub" class="text-xs text-slate-500">Choose 1 to 4 flavours</p>
+          <p id="flavourCountBadge" class="inline-block mt-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">0/4 Selected</p>
+        </div>
+        <button onclick="closeCustomModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">✕</button>
+      </div>
+
+      <div id="flavourOptionsList" class="space-y-2 mt-3"></div>
+
+      <!-- Dish Extra Toppings Section -->
+      <div id="dishToppingsSection" class="hidden mt-5 pt-4 border-t border-slate-100">
+        <p id="toppingsHeading" class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">Extra Toppings (Optional)</p>
+        <div id="dishToppingsList" class="space-y-2"></div>
+      </div>
+
+      <p id="modalError" class="hidden mt-3 text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+        Please select at least 1 flavour.
+      </p>
+
+      <button id="modalAddBtn" onclick="confirmAddToCart()" class="w-full mt-4 bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl shadow-md text-sm transition-all">
+        <span id="modalAddText">Add to Cart</span> • <span id="modalPrice">₹0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== CHECKOUT / PAYMENT MODAL ==================== -->
+  <div id="checkoutModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="checkoutTitle" class="text-lg font-extrabold text-slate-900">Confirm Order & Payment</h3>
+        <button onclick="closeCheckout()" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">✕</button>
+      </div>
+
+      <!-- Order Type: Dine-In vs Take Away (Free) -->
+      <div class="mb-3">
+        <label id="orderTypeLabel" class="block text-xs font-bold text-slate-700 mb-1.5">Order Type *</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="typeDineInBtn" onclick="selectOrderType('Dine-In')" class="py-2.5 px-3 rounded-xl border-2 border-orange-500 bg-orange-50 text-orange-700 text-xs font-bold text-center transition-all">
+            🍽️ Dine-In
+          </button>
+          <button type="button" id="typeTakeAwayBtn" onclick="selectOrderType('Take Away')" class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold text-center transition-all">
+            🥡 Take Away (Parcel)
+          </button>
+        </div>
+      </div>
+
+      <div id="checkoutItems" class="space-y-3 border-y border-slate-100 py-3 my-2"></div>
+
+      <div class="flex justify-between font-extrabold text-base mt-3 mb-4">
+        <span id="totalPayableLabel">Total Payable</span>
+        <span id="checkoutTotal" class="text-orange-600">₹0</span>
+      </div>
+
+      <!-- Customer Details -->
+      <div class="space-y-3 mb-4">
+        <div>
+          <label id="phoneLabel" class="block text-xs font-bold text-slate-700 mb-1">WhatsApp / Phone Number *</label>
+          <input id="customerPhoneInput" type="tel" maxlength="10" oninput="handlePhoneAutoFill()" placeholder="10-digit mobile number" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" />
+          <p id="autoFillBadge" class="hidden text-[10px] font-bold text-emerald-600 mt-1">👋 Welcome back! Name auto-filled.</p>
+          <p id="phoneHint" class="text-[10px] text-slate-500 mt-1">We will notify you on WhatsApp when your order is ready.</p>
+        </div>
+
+        <div>
+          <label id="nameLabel" class="block text-xs font-bold text-slate-700 mb-1">Your Name *</label>
+          <input id="customerNameInput" type="text" placeholder="Enter your name" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" />
+        </div>
+
+        <div>
+          <label id="noteLabel" class="block text-xs font-bold text-slate-700 mb-1">Special Note (Optional)</label>
+          <input id="orderNoteInput" type="text" placeholder="e.g. Less sweet, extra ice, no spoon..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400" />
+        </div>
+      </div>
+
+      <!-- Payment Method -->
+      <div class="mb-4">
+        <label id="paymentLabel" class="block text-xs font-bold text-slate-700 mb-2">Payment Method *</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="payCashBtn" onclick="selectPaymentMethod('Cash')" class="py-2.5 px-3 rounded-xl border-2 border-orange-500 bg-orange-50 text-orange-700 text-xs font-bold text-center transition-all">
+            💵 Cash at Counter
+          </button>
+          <button type="button" id="payUpiBtn" onclick="selectPaymentMethod('UPI')" class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold text-center transition-all">
+            📲 UPI / GPay / PhonePe
+          </button>
+        </div>
+
+        <div id="upiBox" class="hidden mt-3 p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-center">
+          <p class="text-[11px] font-bold text-indigo-800 mb-2"><span id="upiPayText">Pay</span> <span id="upiAmountText">₹0</span> via UPI App</p>
+          <img id="upiQrImg" src="" alt="UPI QR Code" class="w-36 h-36 mx-auto rounded-xl border border-white shadow bg-white p-1 mb-2" />
+          <p class="text-[10px] text-slate-600 mb-2">UPI ID: <b id="upiIdDisplay"></b></p>
+          <a id="upiDeepLink" href="#" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow">
+            <span id="upiOpenAppText">Open GPay / PhonePe / Paytm</span>
+          </a>
+        </div>
+      </div>
+
+      <p id="checkoutError" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-3"></p>
+
+      <button id="placeOrderBtn" onclick="placeOrder()" class="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:opacity-95 text-white font-extrabold py-3.5 rounded-xl shadow-lg text-sm">
+        🎟️ Place Order & Generate Token
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== COMPULSORY BILL DOWNLOAD POPUP ==================== -->
+  <div id="downloadBillModal" class="hidden fixed inset-0 bg-black/75 z-[60] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl text-center">
+      <div class="text-4xl mb-1.5">🎟️</div>
+      <h3 class="text-lg font-extrabold text-slate-900">Order Confirmed!</h3>
+      <p id="billPopupMsg" class="text-xs font-bold text-orange-600 mt-1 mb-3">Please download your bill / token card to continue.</p>
+
+      <div id="printableTicketCard" class="bg-orange-50 border-2 border-dashed border-orange-400 rounded-2xl p-4 text-left mb-4">
+        <div class="flex justify-between items-center border-b border-orange-200 pb-2 mb-2">
+          <div>
+            <p class="text-xs font-extrabold text-slate-900">The Gola Junction</p>
+            <p id="billDateText" class="text-[10px] text-slate-500"></p>
+          </div>
+          <p id="billTokenText" class="text-2xl font-extrabold text-orange-600">#101</p>
+        </div>
+        <p id="billCustomerText" class="text-xs font-bold text-slate-800 mb-0.5"></p>
+        <p id="billTypeText" class="text-[10px] font-bold text-purple-700 mb-2"></p>
+        <div id="billItemsText" class="text-[11px] text-slate-700 space-y-1 border-y border-orange-200 py-2 mb-2"></div>
+        <p id="billNoteText" class="hidden text-[10px] text-amber-800 mb-2"></p>
+        <div class="flex justify-between font-extrabold text-sm">
+          <span>Total</span>
+          <span id="billTotalText" class="text-orange-600">₹0</span>
+        </div>
+        <p id="billPaymentText" class="text-[10px] font-semibold text-slate-500 text-right mt-0.5"></p>
+      </div>
+
+      <button id="downloadBillBtn" onclick="downloadBillImage()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3 rounded-xl shadow-md text-sm mb-2">
+        📥 Download Bill (PNG)
+      </button>
+      <button id="closeBillModalBtn" onclick="closeBillModal()" class="hidden w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">
+        Done ✓
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOMER ORDER HISTORY POPUP ==================== -->
+  <div id="customerHistoryModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-slate-900">📜 My Order History</h3>
+        <button onclick="document.getElementById('customerHistoryModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">✕</button>
+      </div>
+      <div id="customerHistoryList" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <script>
+    const SHOP_UPI_ID = "thegolajunction@okaxis";
+    const SHOP_NAME = "The Gola Junction";
+
+    const STORAGE_KEY_ORDERS = "tgj_orders_v1";
+    const STORAGE_KEY_TOKEN = "tgj_next_token_v1";
+    const STORAGE_KEY_MENU = "tgj_menu_v1";
+    const STORAGE_KEY_FLAVOURS = "tgj_flavours_v1";
+    const STORAGE_KEY_SLUSH_FLAVOURS = "tgj_slush_flavours_v1";
+    const STORAGE_KEY_DUDHIYU_FLAVOURS = "tgj_dudhiyu_flavours_v1";
+    const STORAGE_KEY_TOPPINGS = "tgj_toppings_v1";
+    const STORAGE_KEY_LANG = "tgj_lang_v1";
+
+    const i18n = {
+      en: {
+        headerSub: "Smart QR • Token Order",
+        bannerTag: "Single Common QR",
+        bannerTitle: "Order Your Gola!",
+        bannerSub: "Choose your flavours in one tap & get instant Token #.",
+        tokenLabel: "TOKEN",
+        trackerTitle: "Digital Token Card",
+        statusReceived: "⏳ Order Received",
+        statusReady: "✅ Order Ready!",
+        step1: "1. Order Received",
+        step2: "2. Order Ready",
+        whatsappReceiptBtn: "📲 WhatsApp Bill",
+        orderTypeLabel: "Order Type *",
+        dineIn: "🍽️ Dine-In",
+        takeAway: "🥡 Take Away (Parcel)",
+        autoFillMsg: "👋 Welcome back! Name auto-filled.",
+        noteLabel: "Special Note (Optional)",
+        notePlaceholder: "e.g. Less sweet, extra ice, no spoon...",
+        notePrefix: "📝 Note:",
+        multiFlavourSub: "Select 1 to 4 flavours",
+        singleFlavourSub: "Select 1 flavour",
+        addBtn: "+ ADD",
+        soldOut: "Sold Out",
+        viewCart: "View Cart & Pay",
+        modalSubMulti: "Choose 1 to 4 flavours",
+        modalSubSingle: "Choose 1 flavour",
+        selectedSuffix: "Selected",
+        maxReached: "4/4 Selected - Max Reached",
+        toppingsHeading: "Extra Toppings (Optional)",
+        modalError: "Please select at least 1 flavour.",
+        addToCart: "Add to Cart",
+        updateCart: "Update Flavour",
+        editFlavourBtn: "✏️ Edit Flavour",
+        addDiffFlavourBtn: "+ Alag Flavour",
+        checkoutTitle: "Confirm Order & Payment",
+        totalPayable: "Total Payable",
+        nameLabel: "Your Name *",
+        namePlaceholder: "Enter your name",
+        phoneLabel: "WhatsApp / Phone Number *",
+        phonePlaceholder: "10-digit mobile number",
+        phoneHint: "We will notify you on WhatsApp when your order is ready.",
+        paymentLabel: "Payment Method *",
+        cashBtn: "💵 Cash at Counter",
+        upiBtn: "📲 UPI / GPay / PhonePe",
+        upiPayText: "Pay",
+        upiOpenApp: "Open GPay / PhonePe / Paytm",
+        placeOrderBtn: "🎟️ Place Order & Generate Token",
+        billPopupMsg: "Please download your bill / token card to continue.",
+        errName: "Please enter your name to place the order.",
+        errPhone: "Please enter a valid 10-digit WhatsApp/Phone number.",
+        each: "each",
+        flavoursLabel: "Flavours:",
+        trackerNamePrefix: "Name:"
+      },
+      gu: {
+        headerSub: "સ્માર્ટ QR • ટોકન ઓર્ડર",
+        bannerTag: "સિંગલ કોમન QR",
+        bannerTitle: "તમારો ગોલા ઓર્ડર કરો!",
+        bannerSub: "એક જ ક્લિકમાં ફ્લેવર પસંદ કરો અને ટોકન મેળવો.",
+        tokenLabel: "ટોકન",
+        trackerTitle: "ડિજિટલ ટોકન કાર્ડ",
+        statusReceived: "⏳ ઓર્ડર મળી ગયો",
+        statusReady: "✅ ઓર્ડર તૈયાર છે!",
+        step1: "૧. ઓર્ડર મળી ગયો",
+        step2: "૨. ઓર્ડર તૈયાર",
+        whatsappReceiptBtn: "📲 WhatsApp બિલ",
+        orderTypeLabel: "ઓર્ડરનો પ્રકાર *",
+        dineIn: "🍽️ અહીં ખાવું (Dine-In)",
+        takeAway: "🥡 પાર્સલ (Take Away)",
+        autoFillMsg: "👋 ફરીથી સ્વાગત છે! નામ ઓટો-ફિલ થઈ ગયું.",
+        noteLabel: "ખાસ સૂચના / નોટ (મરજિયાત)",
+        notePlaceholder: "દા.ત. ઓછું મીઠું, વધારે બરફ...",
+        notePrefix: "📝 નોટ:",
+        multiFlavourSub: "૧ થી ૪ ફ્લેવર પસંદ કરો",
+        singleFlavourSub: "૧ ફ્લેવર પસંદ કરો",
+        addBtn: "+ ઉમેરો",
+        soldOut: "ખૂટી ગયું",
+        viewCart: "કાર્ટ જુઓ & પેમેન્ટ",
+        modalSubMulti: "૧ થી ૪ ફ્લેવર પસંદ કરો",
+        modalSubSingle: "૧ ફ્લેવર પસંદ કરો",
+        selectedSuffix: "પસંદ કરેલ",
+        maxReached: "૪/૪ પસંદ - લિમિટ પૂરી",
+        toppingsHeading: "એક્સ્ટ્રા ટોપિંગ્સ (મરજિયાત)",
+        modalError: "ઓછામાં ઓછું ૧ ફ્લેવર પસંદ કરો.",
+        addToCart: "કાર્ટમાં ઉમેરો",
+        updateCart: "ફ્લેવર અપડેટ કરો",
+        editFlavourBtn: "✏️ ફ્લેવર બદલો",
+        addDiffFlavourBtn: "+ અલગ ફ્લેવર",
+        checkoutTitle: "ઓર્ડર અને પેમેન્ટ કન્ફર્મ કરો",
+        totalPayable: "કુલ રકમ",
+        nameLabel: "તમારું નામ *",
+        namePlaceholder: "તમારું નામ લખો",
+        phoneLabel: "WhatsApp / મોબાઈલ નંબર *",
+        phonePlaceholder: "૧૦ અંકનો મોબાઈલ નંબર",
+        phoneHint: "ઓર્ડર તૈયાર થાય એટલે તમને WhatsApp પર મેસેજ મળશે.",
+        paymentLabel: "પેમેન્ટની રીત *",
+        cashBtn: "💵 કાઉન્ટર પર કેશ",
+        upiBtn: "📲 UPI / GPay / PhonePe",
+        upiPayText: "ચૂકવો",
+        upiOpenApp: "GPay / PhonePe / Paytm ખોલો",
+        placeOrderBtn: "🎟️ ઓર્ડર કરો & ટોકન મેળવો",
+        billPopupMsg: "આગળ વધવા માટે મહેરબાની કરીને તમારું બિલ ડાઉનલોડ કરો.",
+        errName: "મહેરબાની કરીને તમારું નામ લખો.",
+        errPhone: "મહેરબાની કરીને ૧૦ અંકનો સાચો મોબાઈલ નંબર લખો.",
+        each: "નંગ",
+        flavoursLabel: "ફ્લેવર:",
+        trackerNamePrefix: "નામ:"
+      },
+      hi: {
+        headerSub: "स्मार्ट QR • टोकन ऑर्डर",
+        bannerTag: "सिंगल कॉमन QR",
+        bannerTitle: "अपना गोला ऑर्डर करें!",
+        bannerSub: "एक ही टैप में फ्लेवर चुनें और तुरंत टोकन पाएं।",
+        tokenLabel: "टोकन",
+        trackerTitle: "डिजिटल टोकन कार्ड",
+        statusReceived: "⏳ ऑर्डर मिल गया",
+        statusReady: "✅ ऑर्डर तैयार है!",
+        step1: "1. ऑर्डर मिल गया",
+        step2: "2. ऑर्डर तैयार",
+        whatsappReceiptBtn: "📲 WhatsApp बिल",
+        orderTypeLabel: "ऑर्डर का प्रकार *",
+        dineIn: "🍽️ यहीं खाएं (Dine-In)",
+        takeAway: "🥡 पार्सल (Take Away)",
+        autoFillMsg: "👋 फिर से स्वागत है! नाम अपने आप भर गया।",
+        noteLabel: "खास निर्देश / नोट (वैकल्पिक)",
+        notePlaceholder: "जैसे: कम मीठा, एक्स्ट्रा बर्फ...",
+        notePrefix: "📝 नोट:",
+        multiFlavourSub: "1 से 4 फ्लेवर चुनें",
+        singleFlavourSub: "1 फ्लेवर चुनें",
+        addBtn: "+ जोड़ें",
+        soldOut: "खत्म",
+        viewCart: "कार्ट देखें और पेमेंट करें",
+        modalSubMulti: "1 से 4 फ्लेवर चुनें",
+        modalSubSingle: "1 फ्लेवर चुनें",
+        selectedSuffix: "चयनित",
+        maxReached: "4/4 चयनित - सीमा पूरी",
+        toppingsHeading: "एक्स्ट्रा टॉपिंग्स (वैकल्पिक)",
+        modalError: "कृपया कम से कम 1 फ्लेवर चुनें।",
+        addToCart: "कार्ट में जोड़ें",
+        updateCart: "फ्लेवर अपडेट करें",
+        editFlavourBtn: "✏️ फ्लेवर बदलें",
+        addDiffFlavourBtn: "+ अलग फ्लेवर",
+        checkoutTitle: "ऑर्डर और पेमेंट कन्फर्म करें",
+        totalPayable: "कुल राशि",
+        nameLabel: "आपका नाम *",
+        namePlaceholder: "अपना नाम दर्ज करें",
+        phoneLabel: "WhatsApp / मोबाइल नंबर *",
+        phonePlaceholder: "10 अंकों का मोबाइल नंबर",
+        phoneHint: "ऑर्डर तैयार होने पर आपको WhatsApp पर सूचना मिलेगी।",
+        paymentLabel: "पेमेंट का तरीका *",
+        cashBtn: "💵 काउंटर पर कैश",
+        upiBtn: "📲 UPI / GPay / PhonePe",
+        upiPayText: "भुगतान करें",
+        upiOpenApp: "GPay / PhonePe / Paytm खोलें",
+        placeOrderBtn: "🎟️ ऑर्डर करें और टोकन पाएं",
+        billPopupMsg: "कृपया आगे बढ़ने के लिए अपना बिल / टोकन डाउनलोड करें।",
+        errName: "कृपया ऑर्डर देने के लिए अपना नाम दर्ज करें।",
+        errPhone: "कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।",
+        each: "प्रति नग",
+        flavoursLabel: "फ्लेवर:",
+        trackerNamePrefix: "नाम:"
+      }
+    };
+
+    const nameTranslations = {
+      gu: {
+        "Stick gola (chuski)": "સ્ટિક ગોલા (ચુસ્કી)",
+        "Malai stick gola (malai chuski)": "મલાઈ સ્ટિક ગોલા (મલાઈ ચુસ્કી)",
+        "Dish Gola": "ડિશ ગોલા",
+        "Malai Dish Gola": "મલાઈ ડિશ ગોલા",
+        "Rajwadi Dish Gola": "રજવાડી ડિશ ગોલા",
+        "Special Dish Gola": "સ્પેશિયલ ડિશ ગોલા",
+        "Slush": "સ્લશ",
+        "Kathiyawadi Dudhiyu": "કાઠિયાવાડી દૂધિયું",
+        "Kala Khatta": "કાલા ખટ્ટા",
+        "Rose": "રોઝ",
+        "Khas": "ખસ",
+        "Mango": "મેંગો",
+        "Orange": "ઓરેન્જ",
+        "Pineapple": "પાઈનેપલ",
+        "Kachhi Keri": "કાચી કેરી",
+        "Chocolate": "ચોકલેટ",
+        "Blue Lagoon": "બ્લુ લગૂન",
+        "Green Apple": "ગ્રીન એપલ",
+        "Mint Mojito": "મિન્ટ મોજીટો",
+        "Classic Dudhiyu": "ક્લાસિક દૂધિયું",
+        "Rajwadi Dudhiyu": "રજવાડી દૂધિયું",
+        "Rose Dudhiyu": "રોઝ દૂધિયું",
+        "Kesar Pista": "કેસર પિસ્તા",
+        "Dry Fruit Dudhiyu": "ડ્રાય ફ્રૂટ દૂધિયું",
+        "Extra Mava": "એક્સ્ટ્રા માવા",
+        "Extra Fresh Cream": "એક્સ્ટ્રા ફ્રેશ ક્રીમ",
+        "Extra Choco Chips": "એક્સ્ટ્રા ચોકો ચિપ્સ",
+        "Dry Fruits Mix": "ડ્રાય ફ્રૂટ્સ મિક્સ"
+      },
+      hi: {
+        "Stick gola (chuski)": "स्टिक गोला (चुस्की)",
+        "Malai stick gola (malai chuski)": "मलाई स्टिक गोला (मलाई चुस्की)",
+        "Dish Gola": "डिश गोला",
+        "Malai Dish Gola": "मलाई डिश गोला",
+        "Rajwadi Dish Gola": "रजवाड़ी डिश गोला",
+        "Special Dish Gola": "स्पेशल डिश गोला",
+        "Slush": "स्लश",
+        "Kathiyawadi Dudhiyu": "काठियावाड़ी दूधिया",
+        "Kala Khatta": "काला खट्टा",
+        "Rose": "रोज़",
+        "Khas": "खस",
+        "Mango": "मैंगो",
+        "Orange": "ऑरेंज",
+        "Pineapple": "पाइनएप्पल",
+        "Kachhi Keri": "कच्ची कैरी",
+        "Chocolate": "चॉकलेट",
+        "Blue Lagoon": "ब्लू लैगून",
+        "Green Apple": "ग्रीन एप्पल",
+        "Mint Mojito": "मिंट मोजिटो",
+        "Classic Dudhiyu": "क्लासिक दूधिया",
+        "Rajwadi Dudhiyu": "रजवाड़ी दूधिया",
+        "Rose Dudhiyu": "रोज़ दूधिया",
+        "Kesar Pista": "केसर पिस्ता",
+        "Dry Fruit Dudhiyu": "ड्राई फ्रूट दूधिया",
+        "Extra Mava": "एक्स्ट्रा मावा",
+        "Extra Fresh Cream": "एक्स्ट्रा फ्रेश क्रीम",
+        "Extra Choco Chips": "एक्स्ट्रा चोको चिप्स",
+        "Dry Fruits Mix": "ड्राई फ्रूट्स मिक्स"
+      }
+    };
+
+    let currentLang = localStorage.getItem(STORAGE_KEY_LANG) || "en";
+    function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || i18n.en[key]; }
+    function trName(name) {
+      if (currentLang === "en") return name;
+      return (nameTranslations[currentLang] && nameTranslations[currentLang][name]) || name;
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(STORAGE_KEY_LANG, lang);
+      applyTranslations();
+      renderMenu();
+      updateTracker();
+      if (!document.getElementById("customModal").classList.contains("hidden")) renderModalOptions();
+      if (!document.getElementById("checkoutModal").classList.contains("hidden")) openCheckout();
+    }
+
+    function applyTranslations() {
+      ["en", "gu", "hi"].forEach(l => {
+        const btn = document.getElementById(`langBtn_${l}`);
+        btn.className = l === currentLang
+          ? "px-1.5 py-1 rounded-lg text-[10px] font-extrabold bg-white text-orange-600 shadow-sm transition-all"
+          : "px-1.5 py-1 rounded-lg text-[10px] font-extrabold text-slate-600 transition-all";
+      });
+      document.getElementById("headerSub").textContent = t("headerSub");
+      document.getElementById("bannerTag").textContent = t("bannerTag");
+      document.getElementById("bannerTitle").textContent = t("bannerTitle");
+      document.getElementById("bannerSub").textContent = t("bannerSub");
+      document.getElementById("bannerTokenLabel").textContent = t("tokenLabel");
+      document.getElementById("trackerTitle").textContent = t("trackerTitle");
+      document.getElementById("stepNew").textContent = t("step1");
+      document.getElementById("stepReady").textContent = t("step2");
+      document.getElementById("whatsappReceiptBtn").textContent = t("whatsappReceiptBtn");
+      document.getElementById("orderTypeLabel").textContent = t("orderTypeLabel");
+      document.getElementById("typeDineInBtn").textContent = t("dineIn");
+      document.getElementById("typeTakeAwayBtn").textContent = t("takeAway");
+      document.getElementById("autoFillBadge").textContent = t("autoFillMsg");
+      document.getElementById("noteLabel").textContent = t("noteLabel");
+      document.getElementById("orderNoteInput").placeholder = t("notePlaceholder");
+      document.getElementById("cartBtnLabel").textContent = t("viewCart");
+      document.getElementById("toppingsHeading").textContent = t("toppingsHeading");
+      document.getElementById("modalError").textContent = t("modalError");
+      document.getElementById("modalAddText").textContent = editingCartIdx !== null ? t("updateCart") : t("addToCart");
+      document.getElementById("checkoutTitle").textContent = t("checkoutTitle");
+      document.getElementById("totalPayableLabel").textContent = t("totalPayable");
+      document.getElementById("nameLabel").textContent = t("nameLabel");
+      document.getElementById("customerNameInput").placeholder = t("namePlaceholder");
+      document.getElementById("phoneLabel").textContent = t("phoneLabel");
+      document.getElementById("customerPhoneInput").placeholder = t("phonePlaceholder");
+      document.getElementById("phoneHint").textContent = t("phoneHint");
+      document.getElementById("paymentLabel").textContent = t("paymentLabel");
+      document.getElementById("payCashBtn").textContent = t("cashBtn");
+      document.getElementById("payUpiBtn").textContent = t("upiBtn");
+      document.getElementById("upiPayText").textContent = t("upiPayText");
+      document.getElementById("upiOpenAppText").textContent = t("upiOpenApp");
+      document.getElementById("placeOrderBtn").textContent = t("placeOrderBtn");
+      document.getElementById("billPopupMsg").textContent = t("billPopupMsg");
+    }
+
+    const defaultMenuItems = [
+      { id: 1, name: "Stick gola (chuski)", type: "gola", isDish: false, multiFlavour: true, price: 50, soldOut: false },
+      { id: 2, name: "Malai stick gola (malai chuski)", type: "gola", isDish: false, multiFlavour: true, price: 70, soldOut: false },
+      { id: 3, name: "Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 100, soldOut: false },
+      { id: 4, name: "Malai Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 130, soldOut: false },
+      { id: 5, name: "Rajwadi Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 150, soldOut: false },
+      { id: 6, name: "Special Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 180, soldOut: false },
+      { id: 7, name: "Slush", type: "slush", isDish: false, multiFlavour: true, price: 70, soldOut: false },
+      { id: 8, name: "Kathiyawadi Dudhiyu", type: "dudhiyu", isDish: false, multiFlavour: true, price: 60, soldOut: false }
+    ];
+
+    const defaultFlavoursList = [
+      { name: "Kala Khatta", emoji: "🍇", soldOut: false },
+      { name: "Rose", emoji: "🌹", soldOut: false },
+      { name: "Khas", emoji: "🌿", soldOut: false },
+      { name: "Mango", emoji: "🥭", soldOut: false },
+      { name: "Orange", emoji: "🍊", soldOut: false },
+      { name: "Pineapple", emoji: "🍍", soldOut: false },
+      { name: "Kachhi Keri", emoji: "🍋", soldOut: false },
+      { name: "Chocolate", emoji: "🍫", soldOut: false }
+    ];
+
+    const defaultSlushFlavours = [
+      { name: "Kala Khatta", emoji: "🍇", soldOut: false },
+      { name: "Blue Lagoon", emoji: "🧊", soldOut: false },
+      { name: "Green Apple", emoji: "🍏", soldOut: false },
+      { name: "Mango", emoji: "🥭", soldOut: false },
+      { name: "Orange", emoji: "🍊", soldOut: false },
+      { name: "Mint Mojito", emoji: "🌿", soldOut: false }
+    ];
+
+    const defaultDudhiyuFlavours = [
+      { name: "Classic Dudhiyu", emoji: "🥛", soldOut: false },
+      { name: "Rajwadi Dudhiyu", emoji: "👑", soldOut: false },
+      { name: "Rose Dudhiyu", emoji: "🌹", soldOut: false },
+      { name: "Kesar Pista", emoji: "✨", soldOut: false },
+      { name: "Dry Fruit Dudhiyu", emoji: "🥜", soldOut: false }
+    ];
+
+    const defaultToppingsList = [
+      { name: "Extra Mava", price: 30, soldOut: false },
+      { name: "Extra Fresh Cream", price: 25, soldOut: false },
+      { name: "Extra Choco Chips", price: 20, soldOut: false },
+      { name: "Dry Fruits Mix", price: 35, soldOut: false }
+    ];
+
+    let menuItems = [], flavoursList = [], slushFlavoursList = [], dudhiyuFlavoursList = [], dishToppingsList = [];
+    let selectedItem = null, selectedFlavours = [], selectedToppings = [], editingCartIdx = null;
+    let selectedPayment = "Cash", selectedOrderType = "Dine-In";
+    let cart = [], orders = [], nextToken = 101, lastCustomerToken = null, currentBillOrder = null;
+
+    function getFlavoursForItem(item) {
+      if (item.type === "slush") return slushFlavoursList;
+      if (item.type === "dudhiyu") return dudhiyuFlavoursList;
+      return flavoursList;
+    }
+
+    function getMaxFlavours(item) {
+      return (item.type === "slush" || item.type === "dudhiyu") ? 1 : 4;
+    }
+
+    function getCategoryIcon(type) {
+      if (type === "gola") return `<svg viewBox="0 0 64 64" class="w-10 h-10" fill="none"><rect x="29" y="38" width="6" height="22" rx="3" fill="#D97706"/><circle cx="32" cy="24" r="16" fill="#FB7185"/><path d="M16 24C16 15.163 23.163 8 32 8C40.837 8 48 15.163 48 24H16Z" fill="#7C3AED"/><path d="M22 14C24.5 11 28 9.5 32 9.5" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/><circle cx="27" cy="29" r="2.2" fill="#FDE047"/><circle cx="37" cy="27" r="2" fill="#FDE047"/></svg>`;
+      if (type === "dish") return `<svg viewBox="0 0 64 64" class="w-10 h-10" fill="none"><ellipse cx="32" cy="46" rx="24" ry="7" fill="#CBD5E1"/><ellipse cx="32" cy="44" rx="20" ry="5" fill="#F8FAFC"/><path d="M16 42C16 30 23 20 32 20C41 20 48 30 48 42H16Z" fill="#F59E0B"/><path d="M21 42C21 33 26 26 32 26C38 26 43 33 43 42H21Z" fill="#FEF3C7"/><circle cx="32" cy="18" r="4" fill="#DC2626"/><circle cx="26" cy="31" r="2" fill="#78350F"/><circle cx="38" cy="32" r="2" fill="#78350F"/></svg>`;
+      if (type === "slush") return `<svg viewBox="0 0 64 64" class="w-10 h-10" fill="none"><line x1="36" y1="8" x2="31" y2="26" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round"/><polygon points="18,20 46,20 41,56 23,56" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5" stroke-linejoin="round"/><polygon points="20,28 44,28 40,54 24,54" fill="#38BDF8"/><circle cx="27" cy="36" r="2.2" fill="white" opacity="0.8"/><circle cx="36" cy="42" r="2" fill="white" opacity="0.8"/><ellipse cx="32" cy="20" rx="14" ry="3" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/></svg>`;
+      return `<svg viewBox="0 0 64 64" class="w-11 h-11" fill="none"><polygon points="16,22 48,22 43,57 21,57" fill="#FFFBEB" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"/><polygon points="18,30 46,30 42,55 22,55" fill="#FDE68A"/><rect x="19" y="34" width="26" height="12" rx="2.5" fill="#92400E"/><text x="32" y="42.5" text-anchor="middle" fill="#FFFFFF" font-size="6.2" font-weight="800" font-family="Poppins, sans-serif">DUDHYU</text><path d="M13 22C13 18 16 16 20 16H44C48 16 51 18 51 22H13Z" fill="#EA580C" stroke="#9A3412" stroke-width="1.8"/><rect x="27" y="11" width="10" height="5" rx="2" fill="#9A3412"/></svg>`;
+    }
+
+    function loadDynamicMenu() {
+      try {
+        menuItems = JSON.parse(localStorage.getItem(STORAGE_KEY_MENU)) || [...defaultMenuItems];
+        flavoursList = JSON.parse(localStorage.getItem(STORAGE_KEY_FLAVOURS)) || [...defaultFlavoursList];
+        slushFlavoursList = JSON.parse(localStorage.getItem(STORAGE_KEY_SLUSH_FLAVOURS)) || [...defaultSlushFlavours];
+        dudhiyuFlavoursList = JSON.parse(localStorage.getItem(STORAGE_KEY_DUDHIYU_FLAVOURS)) || [...defaultDudhiyuFlavours];
+        dishToppingsList = JSON.parse(localStorage.getItem(STORAGE_KEY_TOPPINGS)) || [...defaultToppingsList];
+      } catch (e) {
+        menuItems = [...defaultMenuItems]; flavoursList = [...defaultFlavoursList];
+        slushFlavoursList = [...defaultSlushFlavours]; dudhiyuFlavoursList = [...defaultDudhiyuFlavours];
+        dishToppingsList = [...defaultToppingsList];
+      }
+    }
+
+    function loadSavedData() {
+      try {
+        orders = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDERS)) || [];
+        nextToken = parseInt(localStorage.getItem(STORAGE_KEY_TOKEN), 10) || 101;
+      } catch (e) {}
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+        localStorage.setItem(STORAGE_KEY_TOKEN, String(nextToken));
+      } catch (e) {}
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = 880; gain.gain.value = 0.2;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 250);
+      } catch (e) {}
+    }
+
+    function getItemTotalQty(itemId) {
+      return cart.filter(c => c.itemId === itemId).reduce((sum, c) => sum + c.qty, 0);
+    }
+
+    function renderMenu() {
+      const container = document.getElementById("menuList");
+      container.innerHTML = menuItems.map((item, idx) => {
+        const qty = getItemTotalQty(item.id);
+        const maxF = getMaxFlavours(item);
+        const isSoldOut = !!item.soldOut;
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border shadow-sm flex items-center justify-between gap-3 ${isSoldOut ? "border-slate-200 opacity-60 grayscale-[40%]" : "border-orange-100"}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center shrink-0">${getCategoryIcon(item.type)}</div>
+              <div class="min-w-0">
+                <h3 class="font-bold text-sm text-slate-900 leading-snug">${idx + 1}) ${trName(item.name)}</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">${maxF === 1 ? t("singleFlavourSub") : t("multiFlavourSub")}</p>
+                <p class="text-xs font-extrabold text-orange-600 mt-0.5">₹${item.price}</p>
+              </div>
+            </div>
+            ${isSoldOut ? `<span class="bg-red-100 text-red-600 border border-red-200 font-extrabold text-[10px] px-2.5 py-1.5 rounded-xl shrink-0">${t("soldOut")}</span>`
+            : qty > 0 ? `
+              <div class="flex items-center bg-orange-500 text-white rounded-xl overflow-hidden shadow-sm shrink-0">
+                <button onclick="decreaseMenuItem(${item.id})" class="px-2.5 py-1.5 font-extrabold text-sm">−</button>
+                <span class="px-2 text-xs font-extrabold min-w-[24px] text-center">${qty}</span>
+                <button onclick="handleAddClick(${item.id})" class="px-2.5 py-1.5 font-extrabold text-sm">+</button>
+              </div>
+            ` : `<button onclick="handleAddClick(${item.id})" class="bg-orange-50 hover:bg-orange-500 text-orange-600 hover:text-white border border-orange-200 font-bold text-xs px-3 py-2 rounded-xl shrink-0 transition-all">${t("addBtn")}</button>`}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function handleAddClick(id) {
+      const item = menuItems.find(i => i.id === id);
+      if (!item || item.soldOut) return;
+      openCustomModal(item, null);
+    }
+
+    function decreaseMenuItem(itemId) {
+      const idx = [...cart].reverse().findIndex(c => c.itemId === itemId);
+      if (idx === -1) return;
+      const realIdx = cart.length - 1 - idx;
+      if (cart[realIdx].qty > 1) cart[realIdx].qty -= 1;
+      else cart.splice(realIdx, 1);
+      updateCartBar(); renderMenu();
+    }
+
+    function addOrIncrementCart(item, flavours, toppings, unitPrice) {
+      const key = `${item.id}_${[...flavours].sort().join("|")}_${[...toppings].sort().join("|")}`;
+      const existing = cart.find(c => c.key === key);
+      if (existing) existing.qty += 1;
+      else cart.push({ key, itemId: item.id, name: item.name, flavours: [...flavours], toppings: [...toppings], unitPrice, qty: 1 });
+      updateCartBar(); renderMenu();
+    }
+
+    function openCustomModal(item, editIdx = null) {
+      selectedItem = item; editingCartIdx = editIdx;
+      selectedFlavours = (editIdx !== null && cart[editIdx]) ? [...cart[editIdx].flavours] : [];
+      selectedToppings = (editIdx !== null && cart[editIdx]) ? [...cart[editIdx].toppings] : [];
+      document.getElementById("modalError").classList.add("hidden");
+      document.getElementById("modalAddText").textContent = editIdx !== null ? t("updateCart") : t("addToCart");
+      document.getElementById("dishToppingsSection").classList.toggle("hidden", !(item.isDish && dishToppingsList.length > 0));
+      renderModalOptions();
+      document.getElementById("customModal").classList.remove("hidden");
+    }
+
+    function closeCustomModal() { editingCartIdx = null; document.getElementById("customModal").classList.add("hidden"); }
+    function editCartItem(idx) { const c = cart[idx]; if (!c) return; const item = menuItems.find(i => i.id === c.itemId); if (!item) return; closeCheckout(); openCustomModal(item, idx); }
+    function addDifferentFlavourFromCart(itemId) { const item = menuItems.find(i => i.id === itemId); if (!item || item.soldOut) return; closeCheckout(); openCustomModal(item, null); }
+
+    function toggleFlavour(name) {
+      document.getElementById("modalError").classList.add("hidden");
+      const maxF = getMaxFlavours(selectedItem);
+      if (maxF === 1) selectedFlavours = [name];
+      else if (selectedFlavours.includes(name)) selectedFlavours = selectedFlavours.filter(f => f !== name);
+      else if (selectedFlavours.length < maxF) selectedFlavours.push(name);
+      renderModalOptions();
+    }
+
+    function toggleDishTopping(name) {
+      selectedToppings = selectedToppings.includes(name) ? selectedToppings.filter(t => t !== name) : [...selectedToppings, name];
+      renderModalOptions();
+    }
+
+    function getModalPrice() {
+      let total = selectedItem.price;
+      if (selectedItem.isDish) selectedToppings.forEach(tName => { const top = dishToppingsList.find(x => x.name === tName); if (top) total += top.price; });
+      return total;
+    }
+
+    function renderModalOptions() {
+      const maxF = getMaxFlavours(selectedItem), list = getFlavoursForItem(selectedItem);
+      document.getElementById("modalItemTitle").textContent = trName(selectedItem.name);
+      document.getElementById("modalSub").textContent = maxF === 1 ? t("modalSubSingle") : t("modalSubMulti");
+      const count = selectedFlavours.length, maxReached = maxF > 1 && count >= maxF;
+      const badge = document.getElementById("flavourCountBadge");
+      badge.textContent = maxF === 1 ? `${count}/1 ${t("selectedSuffix")}` : (maxReached ? t("maxReached") : `${count}/4 ${t("selectedSuffix")}`);
+      badge.className = (maxF === 1 ? count === 1 : maxReached) ? "inline-block mt-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-500 text-white" : "inline-block mt-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+
+      document.getElementById("flavourOptionsList").innerHTML = list.map(f => {
+        const isSoldOut = !!f.soldOut, active = !isSoldOut && selectedFlavours.includes(f.name), disabled = isSoldOut || (maxF > 1 && !active && maxReached);
+        return `<button onclick="toggleFlavour('${f.name.replace(/'/g, "\\'")}')" ${disabled ? "disabled" : ""} class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs transition-all ${isSoldOut ? "border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed" : active ? "border-orange-500 bg-orange-50 font-bold text-orange-700" : disabled ? "border-slate-100 bg-slate-50 text-slate-300" : "border-slate-200 text-slate-700"}"><span>${active ? "✅" : (maxF === 1 ? "⚪" : "⬜")} ${f.emoji || "🍧"} ${trName(f.name)}</span>${isSoldOut ? `<span class="text-[10px] font-bold text-red-500 bg-red-50 px-2 py-0.5 rounded-full">${t("soldOut")}</span>` : ""}</button>`;
+      }).join("");
+
+      if (selectedItem.isDish) {
+        document.getElementById("dishToppingsList").innerHTML = dishToppingsList.map(top => {
+          const isSoldOut = !!top.soldOut, active = !isSoldOut && selectedToppings.includes(top.name);
+          return `<button onclick="toggleDishTopping('${top.name.replace(/'/g, "\\'")}')" ${isSoldOut ? "disabled" : ""} class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs transition-all ${isSoldOut ? "border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed" : active ? "border-orange-500 bg-orange-50 font-bold text-orange-700" : "border-slate-200 text-slate-600"}"><span>${active ? "✅" : "⬜"} ${trName(top.name)}</span>${isSoldOut ? `<span class="text-[10px] font-bold text-red-500 bg-red-50 px-2 py-0.5 rounded-full">${t("soldOut")}</span>` : `<span class="font-bold">+₹${top.price}</span>`}</button>`;
+        }).join("");
+      }
+      document.getElementById("modalPrice").textContent = `₹${getModalPrice()}`;
+    }
+
+    function confirmAddToCart() {
+      if (selectedFlavours.length === 0) { document.getElementById("modalError").classList.remove("hidden"); return; }
+      const unitPrice = getModalPrice(), toppings = selectedItem.isDish ? [...selectedToppings] : [];
+      if (editingCartIdx !== null && cart[editingCartIdx]) {
+        const oldQty = cart[editingCartIdx].qty;
+        cart[editingCartIdx] = { key: `${selectedItem.id}_${[...selectedFlavours].sort().join("|")}_${[...toppings].sort().join("|")}`, itemId: selectedItem.id, name: selectedItem.name, flavours: [...selectedFlavours], toppings, unitPrice, qty: oldQty };
+        editingCartIdx = null; updateCartBar(); renderMenu(); closeCustomModal(); openCheckout();
+      } else {
+        addOrIncrementCart(selectedItem, selectedFlavours, toppings, unitPrice); closeCustomModal();
+      }
+    }
+
+    function getCartTotal() { return cart.reduce((s, i) => s + (i.unitPrice * i.qty), 0); }
+    function updateCartBar() {
+      const bar = document.getElementById("cartBar"), totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      if (totalQty > 0) { bar.classList.remove("hidden"); document.getElementById("cartCount").textContent = totalQty; document.getElementById("cartTotal").textContent = `₹${getCartTotal()}`; }
+      else bar.classList.add("hidden");
+    }
+
+    function selectOrderType(type) {
+      selectedOrderType = type;
+      const dBtn = document.getElementById("typeDineInBtn"), tBtn = document.getElementById("typeTakeAwayBtn");
+      if (type === "Dine-In") {
+        dBtn.className = "py-2.5 px-3 rounded-xl border-2 border-orange-500 bg-orange-50 text-orange-700 text-xs font-bold text-center transition-all";
+        tBtn.className = "py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold text-center transition-all";
+      } else {
+        tBtn.className = "py-2.5 px-3 rounded-xl border-2 border-purple-500 bg-purple-50 text-purple-700 text-xs font-bold text-center transition-all";
+        dBtn.className = "py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold text-center transition-all";
+      }
+    }
+
+    function handlePhoneAutoFill() {
+      const phone = document.getElementById("customerPhoneInput").value.replace(/\D/g, "");
+      const badge = document.getElementById("autoFillBadge");
+      if (phone.length === 10) {
+        loadSavedData();
+        const prev = orders.find(o => o.customerPhone === phone);
+        if (prev && prev.customerName) {
+          document.getElementById("customerNameInput").value = prev.customerName;
+          badge.classList.remove("hidden");
+          return;
+        }
+      }
+      badge.classList.add("hidden");
+    }
+
+    function selectPaymentMethod(method) {
+      selectedPayment = method;
+      const cBtn = document.getElementById("payCashBtn"), uBtn = document.getElementById("payUpiBtn"), uBox = document.getElementById("upiBox");
+      if (method === "Cash") {
+        cBtn.className = "py-2.5 px-3 rounded-xl border-2 border-orange-500 bg-orange-50 text-orange-700 text-xs font-bold text-center transition-all";
+        uBtn.className = "py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold text-center transition-all";
+        uBox.classList.add("hidden");
+      } else {
+        uBtn.className = "py-2.5 px-3 rounded-xl border-2 border-indigo-500 bg-indigo-50 text-indigo-700 text-xs font-bold text-center transition-all";
+        cBtn.className = "py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold text-center transition-all";
+        updateUpiDetails(); uBox.classList.remove("hidden");
+      }
+    }
+
+    function updateUpiDetails() {
+      const total = getCartTotal();
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent(SHOP_NAME)}&am=${total}&cu=INR`;
+      document.getElementById("upiAmountText").textContent = `₹${total}`;
+      document.getElementById("upiIdDisplay").textContent = SHOP_UPI_ID;
+      document.getElementById("upiDeepLink").href = upiUrl;
+      document.getElementById("upiQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}`;
+    }
+
+    function openCheckout() {
+      document.getElementById("checkoutError").classList.add("hidden");
+      document.getElementById("checkoutItems").innerHTML = cart.map((item, idx) => `
+        <div class="flex items-start justify-between gap-2 text-xs pb-2 border-b border-slate-50 last:border-0">
+          <div class="min-w-0">
+            <p class="font-bold text-slate-900">${trName(item.name)}</p>
+            ${item.flavours.length ? `<p class="text-[11px] text-slate-600">${t("flavoursLabel")} ${item.flavours.map(trName).join(", ")}</p>` : ""}
+            ${item.toppings.length ? `<p class="text-[11px] text-slate-500">+ ${item.toppings.map(trName).join(", ")}</p>` : ""}
+            <p class="text-[11px] font-semibold text-orange-600">₹${item.unitPrice} ${t("each")}</p>
+            <div class="flex flex-wrap gap-1.5 mt-1.5">
+              <button onclick="editCartItem(${idx})" class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">${t("editFlavourBtn")}</button>
+              <button onclick="addDifferentFlavourFromCart(${item.itemId})" class="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200">${t("addDiffFlavourBtn")}</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center bg-orange-100 text-orange-700 rounded-lg overflow-hidden">
+              <button onclick="changeCartQty(${idx}, -1)" class="px-2 py-1 font-extrabold">−</button>
+              <span class="px-2 text-xs font-extrabold">${item.qty}</span>
+              <button onclick="changeCartQty(${idx}, 1)" class="px-2 py-1 font-extrabold">+</button>
+            </div>
+            <span class="font-bold w-12 text-right">₹${item.unitPrice * item.qty}</span>
+            <button onclick="removeFromCart(${idx})" class="text-red-500 font-bold px-1">✕</button>
+          </div>
+        </div>
+      `).join("");
+      document.getElementById("checkoutTotal").textContent = `₹${getCartTotal()}`;
+      if (selectedPayment === "UPI") updateUpiDetails();
+      document.getElementById("checkoutModal").classList.remove("hidden");
+    }
+
+    function closeCheckout() { document.getElementById("checkoutModal").classList.add("hidden"); }
+    function changeCartQty(idx, delta) { if (!cart[idx]) return; cart[idx].qty += delta; if (cart[idx].qty <= 0) cart.splice(idx, 1); updateCartBar(); renderMenu(); if (cart.length === 0) closeCheckout(); else openCheckout(); }
+    function removeFromCart(idx) { cart.splice(idx, 1); updateCartBar(); renderMenu(); if (cart.length === 0) closeCheckout(); else openCheckout(); }
+
+    function placeOrder() {
+      const nameVal = document.getElementById("customerNameInput").value.trim();
+      const phoneRaw = document.getElementById("customerPhoneInput").value.replace(/\D/g, "");
+      const noteVal = document.getElementById("orderNoteInput").value.trim();
+      const errBox = document.getElementById("checkoutError");
+
+      if (phoneRaw.length !== 10) { errBox.textContent = t("errPhone"); errBox.classList.remove("hidden"); return; }
+      if (!nameVal) { errBox.textContent = t("errName"); errBox.classList.remove("hidden"); return; }
+
+      errBox.classList.add("hidden");
+      loadSavedData();
+      const tokenNum = nextToken++;
+      const total = getCartTotal();
+      const now = new Date();
+      const newOrder = {
+        token: tokenNum,
+        customerName: nameVal,
+        customerPhone: phoneRaw,
+        orderType: selectedOrderType,
+        note: noteVal,
+        paymentMethod: selectedPayment,
+        items: cart.map(c => ({ ...c })),
+        total,
+        status: "New",
+        date: now.toLocaleDateString('en-IN'),
+        time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      orders.unshift(newOrder);
+      saveData();
+
+      lastCustomerToken = tokenNum;
+      cart = [];
+      document.getElementById("customerNameInput").value = "";
+      document.getElementById("customerPhoneInput").value = "";
+      document.getElementById("orderNoteInput").value = "";
+      document.getElementById("autoFillBadge").classList.add("hidden");
+      selectPaymentMethod("Cash");
+      selectOrderType("Dine-In");
+      closeCheckout();
+      updateCartBar();
+      renderMenu();
+      updateTracker();
+      playBeep();
+      openBillDownloadModal(newOrder, true);
+    }
+
+    function sendCustomerWhatsAppReceipt() {
+      if (!lastCustomerToken) return;
+      loadSavedData();
+      const o = orders.find(x => x.token === lastCustomerToken);
+      if (!o) return;
+      const itemsTxt = (o.items || []).map(i => `${i.qty}x ${i.name}${i.flavours?.length ? ` (${i.flavours.join(", ")})` : ""}`).join("\n");
+      const msg = `*The Gola Junction — Order Receipt* 🍧\nToken: *#${o.token}*\nType: ${o.orderType || "Dine-In"}\nName: ${o.customerName}\n\n*Items:*\n${itemsTxt}${o.note ? `\nNote: ${o.note}` : ""}\n\nTotal: *₹${o.total}* (${o.paymentMethod})\nStatus: ${o.status === "New" ? "Order Received ⏳" : "Order Ready ✅"}`;
+      window.open(`https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function updateTracker() {
+      if (!lastCustomerToken) return;
+      loadSavedData();
+      const order = orders.find(o => o.token === lastCustomerToken);
+      if (!order) return;
+      document.getElementById("liveTracker").classList.remove("hidden");
+      document.getElementById("trackerToken").textContent = `#${order.token}`;
+      document.getElementById("trackerOrderType").textContent = order.orderType === "Take Away" ? "🥡 Take Away" : "🍽️ Dine-In";
+      document.getElementById("trackerName").textContent = `${t("trackerNamePrefix")} ${order.customerName} • 📞 ${order.customerPhone} • ₹${order.total} (${order.paymentMethod})`;
+      document.getElementById("trackerItemsList").innerHTML = (order.items || []).map(i =>
+        `<div><b>${i.qty}× ${trName(i.name)}</b>${i.flavours?.length ? ` — ${i.flavours.map(trName).join(", ")}` : ""}</div>`
+      ).join("");
+      const noteEl = document.getElementById("trackerNote");
+      if (order.note) { noteEl.textContent = `${t("notePrefix")} ${order.note}`; noteEl.classList.remove("hidden"); } else noteEl.classList.add("hidden");
+
+      const badge = document.getElementById("trackerStatusBadge"), sNew = document.getElementById("stepNew"), sReady = document.getElementById("stepReady");
+      if (order.status === "New") {
+        badge.className = "inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 animate-pulse-slow";
+        badge.textContent = t("statusReceived");
+        sNew.className = "py-2 rounded-lg bg-orange-500 text-white";
+        sReady.className = "py-2 rounded-lg bg-slate-100 text-slate-400";
+      } else {
+        badge.className = "inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700";
+        badge.textContent = t("statusReady");
+        sNew.className = "py-2 rounded-lg bg-emerald-500 text-white";
+        sReady.className = "py-2 rounded-lg bg-emerald-600 text-white";
+      }
+    }
+
+    function openBillDownloadModal(order, isCompulsory = true) {
+      currentBillOrder = order;
+      document.getElementById("billTokenText").textContent = `#${order.token}`;
+      document.getElementById("billDateText").textContent = `${order.date || ""} • ${order.time || ""}`;
+      document.getElementById("billCustomerText").textContent = `${order.customerName} • 📞 ${order.customerPhone}`;
+      document.getElementById("billTypeText").textContent = order.orderType === "Take Away" ? "🥡 Take Away (Parcel)" : "🍽️ Dine-In";
+      document.getElementById("billItemsText").innerHTML = (order.items || []).map(i =>
+        `<div><b>${i.qty}× ${i.name}</b>${i.flavours?.length ? `<br><span class="text-[10px] text-slate-500">${i.flavours.join(", ")}</span>` : ""}</div>`
+      ).join("");
+      const noteEl = document.getElementById("billNoteText");
+      if (order.note) { noteEl.textContent = `Note: ${order.note}`; noteEl.classList.remove("hidden"); } else noteEl.classList.add("hidden");
+      document.getElementById("billTotalText").textContent = `₹${order.total}`;
+      document.getElementById("billPaymentText").textContent = `Payment: ${order.paymentMethod || "Cash"}`;
+      document.getElementById("closeBillModalBtn").classList.toggle("hidden", isCompulsory);
+      document.getElementById("downloadBillModal").classList.remove("hidden");
+    }
+
+    async function downloadBillImage() {
+      const card = document.getElementById("printableTicketCard"), btn = document.getElementById("downloadBillBtn");
+      btn.textContent = "⏳ Downloading...";
+      try {
+        const canvas = await html2canvas(card, { scale: 2, backgroundColor: "#fff7ed" });
+        const link = document.createElement("a");
+        link.download = `TGJ_Token_${currentBillOrder.token}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        btn.textContent = "✅ Downloaded! Download Again";
+        document.getElementById("closeBillModalBtn").classList.remove("hidden");
+      } catch (e) {
+        alert("Please take a screenshot of this bill.");
+        document.getElementById("closeBillModalBtn").classList.remove("hidden");
+      }
+    }
+
+    function closeBillModal() {
+      document.getElementById("downloadBillModal").classList.add("hidden");
+      document.getElementById("downloadBillBtn").textContent = "📥 Download Bill (PNG)";
+    }
+
+    function openCustomerHistory() {
+      loadSavedData();
+      const list = document.getElementById("customerHistoryList");
+      if (!orders.length) {
+        list.innerHTML = `<p class="text-center text-xs text-slate-500 py-8">No orders found yet.</p>`;
+      } else {
+        list.innerHTML = orders.map(o => `
+          <div class="border border-orange-100 bg-orange-50/40 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <p class="font-extrabold text-slate-900">#${o.token} • ₹${o.total}</p>
+              <p class="text-[10px] text-slate-500">${o.date || ""} ${o.time || ""} • ${o.orderType || "Dine-In"}</p>
+              <p class="text-[11px] text-slate-700 truncate">${(o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ")}</p>
+            </div>
+            <button onclick="reDownloadBill(${o.token})" class="bg-orange-500 hover:bg-orange-600 text-white font-bold text-[10px] px-3 py-2 rounded-lg shrink-0">📥 Download</button>
+          </div>
+        `).join("");
+      }
+      document.getElementById("customerHistoryModal").classList.remove("hidden");
+    }
+
+    function reDownloadBill(token) {
+      loadSavedData();
+      const o = orders.find(x => x.token === token);
+      if (!o) return;
+      document.getElementById("customerHistoryModal").classList.add("hidden");
+      openBillDownloadModal(o, false);
+    }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY_ORDERS) updateTracker();
+      if ([STORAGE_KEY_MENU, STORAGE_KEY_FLAVOURS, STORAGE_KEY_SLUSH_FLAVOURS, STORAGE_KEY_DUDHIYU_FLAVOURS, STORAGE_KEY_TOPPINGS].includes(e.key)) {
+        loadDynamicMenu(); renderMenu();
+      }
+    });
+
+    loadDynamicMenu(); loadSavedData(); applyTranslations(); renderMenu();
+  </script>
+</body>
+</html>
