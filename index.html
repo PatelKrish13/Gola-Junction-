@@ -6,6 +6,9 @@
   <title>The Gola Junction — Order Menu</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Firebase SDK (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
     body {
@@ -26,7 +29,7 @@
 </head>
 <body class="text-slate-800 pb-24">
 
-  <!-- Top Header with Language Switcher & History (Responsive) -->
+  <!-- Top Header -->
   <header class="sticky top-0 z-40 glass-header border-b border-orange-200 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
@@ -35,7 +38,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-extrabold leading-tight text-slate-900 truncate">The Gola Junction</h1>
-          <p id="headerSub" class="text-[9px] sm:text-[10px] font-medium text-orange-600 truncate">Smart QR • Token Order</p>
+          <p id="headerSub" class="text-[9px] sm:text-[10px] font-medium text-orange-600 truncate">Smart QR • Live Order</p>
         </div>
       </div>
 
@@ -52,10 +55,9 @@
     </div>
   </header>
 
-  <!-- ==================== CUSTOMER VIEW (Responsive: Phone + Laptop) ==================== -->
+  <!-- ==================== CUSTOMER VIEW ==================== -->
   <main class="max-w-5xl mx-auto px-4 pt-4">
 
-    <!-- Common QR Welcome Banner -->
     <div class="bg-gradient-to-r from-orange-500 via-rose-500 to-purple-600 rounded-2xl p-4 sm:p-5 text-white shadow-lg mb-5 flex items-center justify-between">
       <div>
         <span id="bannerTag" class="inline-block bg-white/20 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1">Single Common QR</span>
@@ -68,7 +70,7 @@
       </div>
     </div>
 
-    <!-- Digital Token Screenshot Card & Live Tracker -->
+    <!-- Digital Token Card & Live Tracker -->
     <div id="liveTracker" class="hidden max-w-md mx-auto bg-white rounded-2xl border-2 border-dashed border-orange-400 p-4 mb-6 shadow-lg">
       <div class="flex items-start justify-between mb-2 border-b border-orange-100 pb-2.5">
         <div>
@@ -104,11 +106,11 @@
       </div>
     </div>
 
-    <!-- Responsive Menu Grid (1 col Phone, 2 col Tablet, 3 col Laptop) -->
+    <!-- Responsive Menu Grid -->
     <div id="menuList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
   </main>
 
-  <!-- ==================== FLOATING CART BAR ==================== -->
+  <!-- Floating Cart Bar -->
   <div id="cartBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-lg z-40">
     <button onclick="openCheckout()" class="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-2xl px-4 py-3.5 shadow-xl flex items-center justify-between transition-all">
       <div class="flex items-center gap-2.5">
@@ -119,7 +121,7 @@
     </button>
   </div>
 
-  <!-- ==================== 1-STEP FLAVOURS + TOPPINGS POPUP ==================== -->
+  <!-- Flavours + Toppings Popup -->
   <div id="customModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[88vh] overflow-y-auto">
       <div class="flex items-start justify-between mb-2">
@@ -148,7 +150,7 @@
     </div>
   </div>
 
-  <!-- ==================== CHECKOUT MODAL (ONLY CASH, NO REMARK) ==================== -->
+  <!-- Checkout Modal (Only Cash, No Remark) -->
   <div id="checkoutModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
@@ -156,7 +158,6 @@
         <button onclick="closeCheckout()" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">✕</button>
       </div>
 
-      <!-- Order Type: Dine-In vs Take Away (Free) -->
       <div class="mb-3">
         <label id="orderTypeLabel" class="block text-xs font-bold text-slate-700 mb-1.5">Order Type *</label>
         <div class="grid grid-cols-2 gap-2">
@@ -176,7 +177,6 @@
         <span id="checkoutTotal" class="text-orange-600">₹0</span>
       </div>
 
-      <!-- Customer Details -->
       <div class="space-y-3 mb-4">
         <div>
           <label id="phoneLabel" class="block text-xs font-bold text-slate-700 mb-1">WhatsApp / Phone Number *</label>
@@ -191,7 +191,6 @@
         </div>
       </div>
 
-      <!-- Payment Method (Only Cash) -->
       <div class="mb-4">
         <label id="paymentLabel" class="block text-xs font-bold text-slate-700 mb-1.5">Payment Method</label>
         <div id="cashOnlyBadge" class="w-full py-2.5 px-3 rounded-xl border-2 border-orange-500 bg-orange-50 text-orange-700 text-xs font-bold text-center">
@@ -207,7 +206,7 @@
     </div>
   </div>
 
-  <!-- ==================== COMPULSORY BILL DOWNLOAD POPUP ==================== -->
+  <!-- Compulsory Bill Download Popup -->
   <div id="downloadBillModal" class="hidden fixed inset-0 bg-black/75 z-[60] flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl text-center">
       <div class="text-4xl mb-1.5">🎟️</div>
@@ -241,7 +240,7 @@
     </div>
   </div>
 
-  <!-- ==================== CUSTOMER ORDER HISTORY POPUP ==================== -->
+  <!-- Customer Order History Popup -->
   <div id="customerHistoryModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
@@ -253,18 +252,24 @@
   </div>
 
   <script>
-    const STORAGE_KEY_ORDERS = "tgj_orders_v1";
-    const STORAGE_KEY_TOKEN = "tgj_next_token_v1";
-    const STORAGE_KEY_MENU = "tgj_menu_v1";
-    const STORAGE_KEY_FLAVOURS = "tgj_flavours_v1";
-    const STORAGE_KEY_SLUSH_FLAVOURS = "tgj_slush_flavours_v1";
-    const STORAGE_KEY_DUDHIYU_FLAVOURS = "tgj_dudhiyu_flavours_v1";
-    const STORAGE_KEY_TOPPINGS = "tgj_toppings_v1";
+    // Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyDVWT890ARVH1yh3k5FMBb5t7fakkVaRJ0",
+      authDomain: "the-gola-junction.firebaseapp.com",
+      projectId: "the-gola-junction",
+      storageBucket: "the-gola-junction.firebasestorage.app",
+      messagingSenderId: "271925884976",
+      appId: "1:271925884976:web:062901ae662958a24715f5"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
     const STORAGE_KEY_LANG = "tgj_lang_v1";
+    const STORAGE_KEY_MY_TOKENS = "tgj_my_tokens_v1";
 
     const i18n = {
       en: {
-        headerSub: "Smart QR • Token Order",
+        headerSub: "Smart QR • Live Order",
         bannerTag: "Single Common QR",
         bannerTitle: "Order Your Gola!",
         bannerSub: "Choose your flavours in one tap & get instant Token #.",
@@ -312,7 +317,7 @@
         trackerNamePrefix: "Name:"
       },
       gu: {
-        headerSub: "સ્માર્ટ QR • ટોકન ઓર્ડર",
+        headerSub: "સ્માર્ટ QR • લાઈવ ઓર્ડર",
         bannerTag: "સિંગલ કોમન QR",
         bannerTitle: "તમારો ગોલા ઓર્ડર કરો!",
         bannerSub: "એક જ ક્લિકમાં ફ્લેવર પસંદ કરો અને ટોકન મેળવો.",
@@ -360,7 +365,7 @@
         trackerNamePrefix: "નામ:"
       },
       hi: {
-        headerSub: "स्मार्ट QR • टोकन ऑर्डर",
+        headerSub: "स्मार्ट QR • लाइव ऑर्डर",
         bannerTag: "सिंगल कॉमन QR",
         bannerTitle: "अपना गोला ऑर्डर करें!",
         bannerSub: "एक ही टैप में फ्लेवर चुनें और तुरंत टोकन पाएं।",
@@ -472,7 +477,65 @@
       }
     };
 
+    const defaultMenuItems = [
+      { id: 1, name: "Stick gola (chuski)", type: "gola", isDish: false, multiFlavour: true, price: 50, soldOut: false },
+      { id: 2, name: "Malai stick gola (malai chuski)", type: "gola", isDish: false, multiFlavour: true, price: 70, soldOut: false },
+      { id: 3, name: "Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 100, soldOut: false },
+      { id: 4, name: "Malai Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 130, soldOut: false },
+      { id: 5, name: "Rajwadi Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 150, soldOut: false },
+      { id: 6, name: "Special Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 180, soldOut: false },
+      { id: 7, name: "Slush", type: "slush", isDish: false, multiFlavour: true, price: 70, soldOut: false },
+      { id: 8, name: "Kathiyawadi Dudhiyu", type: "dudhiyu", isDish: false, multiFlavour: true, price: 60, soldOut: false }
+    ];
+
+    const defaultFlavoursList = [
+      { name: "Kala Khatta", emoji: "🍇", soldOut: false },
+      { name: "Rose", emoji: "🌹", soldOut: false },
+      { name: "Khas", emoji: "🌿", soldOut: false },
+      { name: "Mango", emoji: "🥭", soldOut: false },
+      { name: "Orange", emoji: "🍊", soldOut: false },
+      { name: "Pineapple", emoji: "🍍", soldOut: false },
+      { name: "Kachhi Keri", emoji: "🍋", soldOut: false },
+      { name: "Chocolate", emoji: "🍫", soldOut: false }
+    ];
+
+    const defaultSlushFlavours = [
+      { name: "Kala Khatta", emoji: "🍇", soldOut: false },
+      { name: "Blue Lagoon", emoji: "🧊", soldOut: false },
+      { name: "Green Apple", emoji: "🍏", soldOut: false },
+      { name: "Mango", emoji: "🥭", soldOut: false },
+      { name: "Orange", emoji: "🍊", soldOut: false },
+      { name: "Mint Mojito", emoji: "🌿", soldOut: false }
+    ];
+
+    const defaultDudhiyuFlavours = [
+      { name: "Classic Dudhiyu", emoji: "🥛", soldOut: false },
+      { name: "Rajwadi Dudhiyu", emoji: "👑", soldOut: false },
+      { name: "Rose Dudhiyu", emoji: "🌹", soldOut: false },
+      { name: "Kesar Pista", emoji: "✨", soldOut: false },
+      { name: "Dry Fruit Dudhiyu", emoji: "🥜", soldOut: false }
+    ];
+
+    const defaultToppingsList = [
+      { name: "Extra Mava", price: 30, soldOut: false },
+      { name: "Extra Fresh Cream", price: 25, soldOut: false },
+      { name: "Extra Choco Chips", price: 20, soldOut: false },
+      { name: "Dry Fruits Mix", price: 35, soldOut: false }
+    ];
+
+    let menuItems = [...defaultMenuItems];
+    let flavoursList = [...defaultFlavoursList];
+    let slushFlavoursList = [...defaultSlushFlavours];
+    let dudhiyuFlavoursList = [...defaultDudhiyuFlavours];
+    let dishToppingsList = [...defaultToppingsList];
+
+    let selectedItem = null, selectedFlavours = [], selectedToppings = [], editingCartIdx = null;
+    let selectedOrderType = "Dine-In";
+    let cart = [], lastCustomerToken = null, currentBillOrder = null, liveOrdersMap = {};
     let currentLang = localStorage.getItem(STORAGE_KEY_LANG) || "en";
+    let myTokens = [];
+    try { myTokens = JSON.parse(localStorage.getItem(STORAGE_KEY_MY_TOKENS)) || []; } catch (e) {}
+
     function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || i18n.en[key]; }
     function trName(name) {
       if (currentLang === "en") return name;
@@ -526,56 +589,27 @@
       document.getElementById("billPopupMsg").textContent = t("billPopupMsg");
     }
 
-    const defaultMenuItems = [
-      { id: 1, name: "Stick gola (chuski)", type: "gola", isDish: false, multiFlavour: true, price: 50, soldOut: false },
-      { id: 2, name: "Malai stick gola (malai chuski)", type: "gola", isDish: false, multiFlavour: true, price: 70, soldOut: false },
-      { id: 3, name: "Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 100, soldOut: false },
-      { id: 4, name: "Malai Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 130, soldOut: false },
-      { id: 5, name: "Rajwadi Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 150, soldOut: false },
-      { id: 6, name: "Special Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 180, soldOut: false },
-      { id: 7, name: "Slush", type: "slush", isDish: false, multiFlavour: true, price: 70, soldOut: false },
-      { id: 8, name: "Kathiyawadi Dudhiyu", type: "dudhiyu", isDish: false, multiFlavour: true, price: 60, soldOut: false }
-    ];
+    // Real-time Menu Sync from Firebase
+    db.collection("settings").doc("menu").onSnapshot(doc => {
+      if (doc.exists) {
+        const data = doc.data();
+        if (data.menuItems) menuItems = data.menuItems;
+        if (data.flavoursList) flavoursList = data.flavoursList;
+        if (data.slushFlavoursList) slushFlavoursList = data.slushFlavoursList;
+        if (data.dudhiyuFlavoursList) dudhiyuFlavoursList = data.dudhiyuFlavoursList;
+        if (data.toppingsList) dishToppingsList = data.toppingsList;
+        renderMenu();
+      }
+    });
 
-    const defaultFlavoursList = [
-      { name: "Kala Khatta", emoji: "🍇", soldOut: false },
-      { name: "Rose", emoji: "🌹", soldOut: false },
-      { name: "Khas", emoji: "🌿", soldOut: false },
-      { name: "Mango", emoji: "🥭", soldOut: false },
-      { name: "Orange", emoji: "🍊", soldOut: false },
-      { name: "Pineapple", emoji: "🍍", soldOut: false },
-      { name: "Kachhi Keri", emoji: "🍋", soldOut: false },
-      { name: "Chocolate", emoji: "🍫", soldOut: false }
-    ];
-
-    const defaultSlushFlavours = [
-      { name: "Kala Khatta", emoji: "🍇", soldOut: false },
-      { name: "Blue Lagoon", emoji: "🧊", soldOut: false },
-      { name: "Green Apple", emoji: "🍏", soldOut: false },
-      { name: "Mango", emoji: "🥭", soldOut: false },
-      { name: "Orange", emoji: "🍊", soldOut: false },
-      { name: "Mint Mojito", emoji: "🌿", soldOut: false }
-    ];
-
-    const defaultDudhiyuFlavours = [
-      { name: "Classic Dudhiyu", emoji: "🥛", soldOut: false },
-      { name: "Rajwadi Dudhiyu", emoji: "👑", soldOut: false },
-      { name: "Rose Dudhiyu", emoji: "🌹", soldOut: false },
-      { name: "Kesar Pista", emoji: "✨", soldOut: false },
-      { name: "Dry Fruit Dudhiyu", emoji: "🥜", soldOut: false }
-    ];
-
-    const defaultToppingsList = [
-      { name: "Extra Mava", price: 30, soldOut: false },
-      { name: "Extra Fresh Cream", price: 25, soldOut: false },
-      { name: "Extra Choco Chips", price: 20, soldOut: false },
-      { name: "Dry Fruits Mix", price: 35, soldOut: false }
-    ];
-
-    let menuItems = [], flavoursList = [], slushFlavoursList = [], dudhiyuFlavoursList = [], dishToppingsList = [];
-    let selectedItem = null, selectedFlavours = [], selectedToppings = [], editingCartIdx = null;
-    let selectedOrderType = "Dine-In";
-    let cart = [], orders = [], nextToken = 1, lastCustomerToken = null, currentBillOrder = null;
+    function listenToOrderStatus(tokenNum) {
+      db.collection("orders").doc(String(tokenNum)).onSnapshot(doc => {
+        if (doc.exists) {
+          liveOrdersMap[tokenNum] = doc.data();
+          if (lastCustomerToken === tokenNum) updateTracker();
+        }
+      });
+    }
 
     function getFlavoursForItem(item) {
       if (item.type === "slush") return slushFlavoursList;
@@ -592,34 +626,6 @@
       if (type === "dish") return `<svg viewBox="0 0 64 64" class="w-10 h-10" fill="none"><ellipse cx="32" cy="46" rx="24" ry="7" fill="#CBD5E1"/><ellipse cx="32" cy="44" rx="20" ry="5" fill="#F8FAFC"/><path d="M16 42C16 30 23 20 32 20C41 20 48 30 48 42H16Z" fill="#F59E0B"/><path d="M21 42C21 33 26 26 32 26C38 26 43 33 43 42H21Z" fill="#FEF3C7"/><circle cx="32" cy="18" r="4" fill="#DC2626"/><circle cx="26" cy="31" r="2" fill="#78350F"/><circle cx="38" cy="32" r="2" fill="#78350F"/></svg>`;
       if (type === "slush") return `<svg viewBox="0 0 64 64" class="w-10 h-10" fill="none"><line x1="36" y1="8" x2="31" y2="26" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round"/><polygon points="18,20 46,20 41,56 23,56" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5" stroke-linejoin="round"/><polygon points="20,28 44,28 40,54 24,54" fill="#38BDF8"/><circle cx="27" cy="36" r="2.2" fill="white" opacity="0.8"/><circle cx="36" cy="42" r="2" fill="white" opacity="0.8"/><ellipse cx="32" cy="20" rx="14" ry="3" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/></svg>`;
       return `<svg viewBox="0 0 64 64" class="w-11 h-11" fill="none"><polygon points="16,22 48,22 43,57 21,57" fill="#FFFBEB" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"/><polygon points="18,30 46,30 42,55 22,55" fill="#FDE68A"/><rect x="19" y="34" width="26" height="12" rx="2.5" fill="#92400E"/><text x="32" y="42.5" text-anchor="middle" fill="#FFFFFF" font-size="6.2" font-weight="800" font-family="Poppins, sans-serif">DUDHYU</text><path d="M13 22C13 18 16 16 20 16H44C48 16 51 18 51 22H13Z" fill="#EA580C" stroke="#9A3412" stroke-width="1.8"/><rect x="27" y="11" width="10" height="5" rx="2" fill="#9A3412"/></svg>`;
-    }
-
-    function loadDynamicMenu() {
-      try {
-        menuItems = JSON.parse(localStorage.getItem(STORAGE_KEY_MENU)) || [...defaultMenuItems];
-        flavoursList = JSON.parse(localStorage.getItem(STORAGE_KEY_FLAVOURS)) || [...defaultFlavoursList];
-        slushFlavoursList = JSON.parse(localStorage.getItem(STORAGE_KEY_SLUSH_FLAVOURS)) || [...defaultSlushFlavours];
-        dudhiyuFlavoursList = JSON.parse(localStorage.getItem(STORAGE_KEY_DUDHIYU_FLAVOURS)) || [...defaultDudhiyuFlavours];
-        dishToppingsList = JSON.parse(localStorage.getItem(STORAGE_KEY_TOPPINGS)) || [...defaultToppingsList];
-      } catch (e) {
-        menuItems = [...defaultMenuItems]; flavoursList = [...defaultFlavoursList];
-        slushFlavoursList = [...defaultSlushFlavours]; dudhiyuFlavoursList = [...defaultDudhiyuFlavours];
-        dishToppingsList = [...defaultToppingsList];
-      }
-    }
-
-    function loadSavedData() {
-      try {
-        orders = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDERS)) || [];
-        nextToken = parseInt(localStorage.getItem(STORAGE_KEY_TOKEN), 10) || 1;
-      } catch (e) {}
-    }
-
-    function saveData() {
-      try {
-        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
-        localStorage.setItem(STORAGE_KEY_TOKEN, String(nextToken));
-      } catch (e) {}
     }
 
     function playBeep() {
@@ -777,17 +783,21 @@
       }
     }
 
-    function handlePhoneAutoFill() {
+    async function handlePhoneAutoFill() {
       const phone = document.getElementById("customerPhoneInput").value.replace(/\D/g, "");
       const badge = document.getElementById("autoFillBadge");
       if (phone.length === 10) {
-        loadSavedData();
-        const prev = orders.find(o => o.customerPhone === phone);
-        if (prev && prev.customerName) {
-          document.getElementById("customerNameInput").value = prev.customerName;
-          badge.classList.remove("hidden");
-          return;
-        }
+        try {
+          const snap = await db.collection("orders").where("customerPhone", "==", phone).limit(1).get();
+          if (!snap.empty) {
+            const prev = snap.docs[0].data();
+            if (prev.customerName) {
+              document.getElementById("customerNameInput").value = prev.customerName;
+              badge.classList.remove("hidden");
+              return;
+            }
+          }
+        } catch (e) {}
       }
       badge.classList.add("hidden");
     }
@@ -825,53 +835,76 @@
     function changeCartQty(idx, delta) { if (!cart[idx]) return; cart[idx].qty += delta; if (cart[idx].qty <= 0) cart.splice(idx, 1); updateCartBar(); renderMenu(); if (cart.length === 0) closeCheckout(); else openCheckout(); }
     function removeFromCart(idx) { cart.splice(idx, 1); updateCartBar(); renderMenu(); if (cart.length === 0) closeCheckout(); else openCheckout(); }
 
-    function placeOrder() {
+    async function placeOrder() {
       const nameVal = document.getElementById("customerNameInput").value.trim();
       const phoneRaw = document.getElementById("customerPhoneInput").value.replace(/\D/g, "");
       const errBox = document.getElementById("checkoutError");
+      const btn = document.getElementById("placeOrderBtn");
 
       if (phoneRaw.length !== 10) { errBox.textContent = t("errPhone"); errBox.classList.remove("hidden"); return; }
       if (!nameVal) { errBox.textContent = t("errName"); errBox.classList.remove("hidden"); return; }
 
       errBox.classList.add("hidden");
-      loadSavedData();
-      const tokenNum = nextToken++;
-      const total = getCartTotal();
-      const now = new Date();
-      const newOrder = {
-        token: tokenNum,
-        customerName: nameVal,
-        customerPhone: phoneRaw,
-        orderType: selectedOrderType,
-        note: "",
-        paymentMethod: "Cash",
-        items: cart.map(c => ({ ...c })),
-        total,
-        status: "New",
-        date: now.toLocaleDateString('en-IN'),
-        time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      };
-      orders.unshift(newOrder);
-      saveData();
+      btn.disabled = true;
+      btn.textContent = "⏳ Placing Order...";
 
-      lastCustomerToken = tokenNum;
-      cart = [];
-      document.getElementById("customerNameInput").value = "";
-      document.getElementById("customerPhoneInput").value = "";
-      document.getElementById("autoFillBadge").classList.add("hidden");
-      selectOrderType("Dine-In");
-      closeCheckout();
-      updateCartBar();
-      renderMenu();
-      updateTracker();
-      playBeep();
-      openBillDownloadModal(newOrder, true);
+      try {
+        const counterRef = db.collection("settings").doc("counter");
+        const tokenNum = await db.runTransaction(async (transaction) => {
+          const doc = await transaction.get(counterRef);
+          const next = doc.exists ? (doc.data().nextToken || 1) : 1;
+          transaction.set(counterRef, { nextToken: next + 1 }, { merge: true });
+          return next;
+        });
+
+        const total = getCartTotal();
+        const now = new Date();
+        const newOrder = {
+          token: tokenNum,
+          customerName: nameVal,
+          customerPhone: phoneRaw,
+          orderType: selectedOrderType,
+          note: "",
+          paymentMethod: "Cash",
+          items: cart.map(c => ({ ...c })),
+          total,
+          status: "New",
+          date: now.toLocaleDateString('en-IN'),
+          time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          createdAt: Date.now()
+        };
+
+        await db.collection("orders").doc(String(tokenNum)).set(newOrder);
+
+        liveOrdersMap[tokenNum] = newOrder;
+        myTokens.unshift(newOrder);
+        localStorage.setItem(STORAGE_KEY_MY_TOKENS, JSON.stringify(myTokens.slice(0, 20)));
+        lastCustomerToken = tokenNum;
+        listenToOrderStatus(tokenNum);
+
+        cart = [];
+        document.getElementById("customerNameInput").value = "";
+        document.getElementById("customerPhoneInput").value = "";
+        document.getElementById("autoFillBadge").classList.add("hidden");
+        selectOrderType("Dine-In");
+        closeCheckout();
+        updateCartBar();
+        renderMenu();
+        updateTracker();
+        playBeep();
+        openBillDownloadModal(newOrder, true);
+      } catch (e) {
+        errBox.textContent = "Order failed! Please check internet connection.";
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t("placeOrderBtn");
+      }
     }
 
     function sendCustomerWhatsAppReceipt() {
       if (!lastCustomerToken) return;
-      loadSavedData();
-      const o = orders.find(x => x.token === lastCustomerToken);
+      const o = liveOrdersMap[lastCustomerToken];
       if (!o) return;
       const itemsTxt = (o.items || []).map(i => `${i.qty}x ${i.name}${i.flavours?.length ? ` (${i.flavours.join(", ")})` : ""}`).join("\n");
       const msg = `*The Gola Junction — Order Receipt* 🍧\nToken: *#${o.token}*\nType: ${o.orderType || "Dine-In"}\nName: ${o.customerName}\n\n*Items:*\n${itemsTxt}\n\nTotal: *₹${o.total}* (Cash)\nStatus: ${o.status === "New" ? "Order Received ⏳" : "Order Ready ✅"}`;
@@ -880,8 +913,7 @@
 
     function updateTracker() {
       if (!lastCustomerToken) return;
-      loadSavedData();
-      const order = orders.find(o => o.token === lastCustomerToken);
+      const order = liveOrdersMap[lastCustomerToken];
       if (!order) return;
       document.getElementById("liveTracker").classList.remove("hidden");
       document.getElementById("trackerToken").textContent = `#${order.token}`;
@@ -915,7 +947,6 @@
         `<div><b>${i.qty}× ${i.name}</b>${i.flavours?.length ? `<br><span class="text-[10px] text-slate-500">${i.flavours.join(", ")}</span>` : ""}</div>`
       ).join("");
       document.getElementById("billTotalText").textContent = `₹${order.total}`;
-      document.getElementById("billPaymentText").textContent = `Payment: Cash`;
       document.getElementById("closeBillModalBtn").classList.toggle("hidden", isCompulsory);
       document.getElementById("downloadBillModal").classList.remove("hidden");
     }
@@ -943,12 +974,11 @@
     }
 
     function openCustomerHistory() {
-      loadSavedData();
       const list = document.getElementById("customerHistoryList");
-      if (!orders.length) {
-        list.innerHTML = `<p class="text-center text-xs text-slate-500 py-8">No orders found yet.</p>`;
+      if (!myTokens.length) {
+        list.innerHTML = `<p class="text-center text-xs text-slate-500 py-8">No orders found on this phone yet.</p>`;
       } else {
-        list.innerHTML = orders.map(o => `
+        list.innerHTML = myTokens.map(o => `
           <div class="border border-orange-100 bg-orange-50/40 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <p class="font-extrabold text-slate-900">#${o.token} • ₹${o.total}</p>
@@ -963,21 +993,14 @@
     }
 
     function reDownloadBill(token) {
-      loadSavedData();
-      const o = orders.find(x => x.token === token);
+      const o = liveOrdersMap[token] || myTokens.find(x => x.token === token);
       if (!o) return;
       document.getElementById("customerHistoryModal").classList.add("hidden");
       openBillDownloadModal(o, false);
     }
 
-    window.addEventListener("storage", (e) => {
-      if (e.key === STORAGE_KEY_ORDERS) updateTracker();
-      if ([STORAGE_KEY_MENU, STORAGE_KEY_FLAVOURS, STORAGE_KEY_SLUSH_FLAVOURS, STORAGE_KEY_DUDHIYU_FLAVOURS, STORAGE_KEY_TOPPINGS].includes(e.key)) {
-        loadDynamicMenu(); renderMenu();
-      }
-    });
-
-    loadDynamicMenu(); loadSavedData(); applyTranslations(); renderMenu();
+    applyTranslations();
+    renderMenu();
   </script>
 </body>
 </html>
