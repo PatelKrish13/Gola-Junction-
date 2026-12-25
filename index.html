@@ -26,56 +26,54 @@
 </head>
 <body class="text-slate-800 pb-24">
 
-  <!-- Top Header with Language Switcher & History -->
+  <!-- Top Header with Language Switcher & History (Responsive) -->
   <header class="sticky top-0 z-40 glass-header border-b border-orange-200 shadow-sm">
-    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-pink-500 to-purple-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md shrink-0">
           🍧
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm font-extrabold leading-tight text-slate-900 truncate">The Gola Junction</h1>
-          <p id="headerSub" class="text-[9px] font-medium text-orange-600 truncate">Smart QR • Token Order</p>
+          <h1 class="text-sm sm:text-base font-extrabold leading-tight text-slate-900 truncate">The Gola Junction</h1>
+          <p id="headerSub" class="text-[9px] sm:text-[10px] font-medium text-orange-600 truncate">Smart QR • Token Order</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <!-- History Button -->
-        <button onclick="openCustomerHistory()" class="px-2 py-1.5 rounded-xl bg-slate-900 text-white text-[10px] font-bold shadow-sm">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="openCustomerHistory()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 text-white text-[10px] sm:text-xs font-bold shadow-sm">
           📜 History
         </button>
-        <!-- 3-Language Switcher -->
         <div class="flex bg-orange-100 p-0.5 rounded-xl border border-orange-200">
-          <button id="langBtn_en" onclick="setLanguage('en')" class="px-1.5 py-1 rounded-lg text-[10px] font-extrabold bg-white text-orange-600 shadow-sm transition-all">EN</button>
-          <button id="langBtn_gu" onclick="setLanguage('gu')" class="px-1.5 py-1 rounded-lg text-[10px] font-extrabold text-slate-600 transition-all">ગુજ</button>
-          <button id="langBtn_hi" onclick="setLanguage('hi')" class="px-1.5 py-1 rounded-lg text-[10px] font-extrabold text-slate-600 transition-all">हिं</button>
+          <button id="langBtn_en" onclick="setLanguage('en')" class="px-1.5 sm:px-2 py-1 rounded-lg text-[10px] font-extrabold bg-white text-orange-600 shadow-sm transition-all">EN</button>
+          <button id="langBtn_gu" onclick="setLanguage('gu')" class="px-1.5 sm:px-2 py-1 rounded-lg text-[10px] font-extrabold text-slate-600 transition-all">ગુજ</button>
+          <button id="langBtn_hi" onclick="setLanguage('hi')" class="px-1.5 sm:px-2 py-1 rounded-lg text-[10px] font-extrabold text-slate-600 transition-all">हिं</button>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- ==================== CUSTOMER VIEW ==================== -->
-  <main class="max-w-md mx-auto px-4 pt-4">
+  <!-- ==================== CUSTOMER VIEW (Responsive: Phone + Laptop) ==================== -->
+  <main class="max-w-5xl mx-auto px-4 pt-4">
 
     <!-- Common QR Welcome Banner -->
-    <div class="bg-gradient-to-r from-orange-500 via-rose-500 to-purple-600 rounded-2xl p-4 text-white shadow-lg mb-4 flex items-center justify-between">
+    <div class="bg-gradient-to-r from-orange-500 via-rose-500 to-purple-600 rounded-2xl p-4 sm:p-5 text-white shadow-lg mb-5 flex items-center justify-between">
       <div>
         <span id="bannerTag" class="inline-block bg-white/20 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1">Single Common QR</span>
-        <h2 id="bannerTitle" class="text-lg font-extrabold">Order Your Gola!</h2>
-        <p id="bannerSub" class="text-xs text-white/90 mt-0.5">Choose your flavours in one tap & get instant Token #.</p>
+        <h2 id="bannerTitle" class="text-lg sm:text-2xl font-extrabold">Order Your Gola!</h2>
+        <p id="bannerSub" class="text-xs sm:text-sm text-white/90 mt-0.5">Choose your flavours in one tap & get instant Token #.</p>
       </div>
-      <div class="bg-white text-slate-800 p-2 rounded-xl text-center shrink-0 shadow">
-        <div class="text-2xl leading-none">🎟️</div>
+      <div class="bg-white text-slate-800 p-2.5 rounded-xl text-center shrink-0 shadow">
+        <div class="text-2xl sm:text-3xl leading-none">🎟️</div>
         <div id="bannerTokenLabel" class="text-[9px] font-bold mt-1 text-orange-600">TOKEN</div>
       </div>
     </div>
 
     <!-- Digital Token Screenshot Card & Live Tracker -->
-    <div id="liveTracker" class="hidden bg-white rounded-2xl border-2 border-dashed border-orange-400 p-4 mb-5 shadow-lg">
+    <div id="liveTracker" class="hidden max-w-md mx-auto bg-white rounded-2xl border-2 border-dashed border-orange-400 p-4 mb-6 shadow-lg">
       <div class="flex items-start justify-between mb-2 border-b border-orange-100 pb-2.5">
         <div>
           <p id="trackerTitle" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Digital Token Card</p>
-          <p id="trackerToken" class="text-3xl font-extrabold text-orange-600 leading-none mt-0.5">#101</p>
+          <p id="trackerToken" class="text-3xl font-extrabold text-orange-600 leading-none mt-0.5">#1</p>
         </div>
         <div class="text-right space-y-1">
           <span id="trackerStatusBadge" class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 animate-pulse-slow">
@@ -89,8 +87,7 @@
       </div>
 
       <p id="trackerName" class="text-xs font-semibold text-slate-700 mb-1.5"></p>
-      <div id="trackerItemsList" class="text-[11px] text-slate-600 bg-orange-50/70 rounded-xl p-2.5 mb-2.5 space-y-1"></div>
-      <p id="trackerNote" class="hidden text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mb-3"></p>
+      <div id="trackerItemsList" class="text-[11px] text-slate-600 bg-orange-50/70 rounded-xl p-2.5 mb-3 space-y-1"></div>
 
       <div class="grid grid-cols-2 gap-2 text-center text-[11px] font-bold mb-3">
         <div id="stepNew" class="py-2 rounded-lg bg-orange-500 text-white">1. Order Received</div>
@@ -107,16 +104,16 @@
       </div>
     </div>
 
-    <!-- Vertical Menu Cards -->
-    <div id="menuList" class="space-y-3"></div>
+    <!-- Responsive Menu Grid (1 col Phone, 2 col Tablet, 3 col Laptop) -->
+    <div id="menuList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
   </main>
 
   <!-- ==================== FLOATING CART BAR ==================== -->
-  <div id="cartBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-40">
+  <div id="cartBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-lg z-40">
     <button onclick="openCheckout()" class="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-2xl px-4 py-3.5 shadow-xl flex items-center justify-between transition-all">
       <div class="flex items-center gap-2.5">
         <span id="cartCount" class="bg-orange-500 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg">0</span>
-        <span id="cartBtnLabel" class="text-sm font-bold">View Cart & Pay</span>
+        <span id="cartBtnLabel" class="text-sm font-bold">View Cart & Confirm</span>
       </div>
       <span id="cartTotal" class="text-sm font-extrabold text-orange-400">₹0</span>
     </button>
@@ -136,7 +133,6 @@
 
       <div id="flavourOptionsList" class="space-y-2 mt-3"></div>
 
-      <!-- Dish Extra Toppings Section -->
       <div id="dishToppingsSection" class="hidden mt-5 pt-4 border-t border-slate-100">
         <p id="toppingsHeading" class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">Extra Toppings (Optional)</p>
         <div id="dishToppingsList" class="space-y-2"></div>
@@ -152,11 +148,11 @@
     </div>
   </div>
 
-  <!-- ==================== CHECKOUT / PAYMENT MODAL ==================== -->
+  <!-- ==================== CHECKOUT MODAL (ONLY CASH, NO REMARK) ==================== -->
   <div id="checkoutModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
-        <h3 id="checkoutTitle" class="text-lg font-extrabold text-slate-900">Confirm Order & Payment</h3>
+        <h3 id="checkoutTitle" class="text-lg font-extrabold text-slate-900">Confirm Order</h3>
         <button onclick="closeCheckout()" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">✕</button>
       </div>
 
@@ -193,32 +189,13 @@
           <label id="nameLabel" class="block text-xs font-bold text-slate-700 mb-1">Your Name *</label>
           <input id="customerNameInput" type="text" placeholder="Enter your name" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" />
         </div>
-
-        <div>
-          <label id="noteLabel" class="block text-xs font-bold text-slate-700 mb-1">Special Note (Optional)</label>
-          <input id="orderNoteInput" type="text" placeholder="e.g. Less sweet, extra ice, no spoon..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400" />
-        </div>
       </div>
 
-      <!-- Payment Method -->
+      <!-- Payment Method (Only Cash) -->
       <div class="mb-4">
-        <label id="paymentLabel" class="block text-xs font-bold text-slate-700 mb-2">Payment Method *</label>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="payCashBtn" onclick="selectPaymentMethod('Cash')" class="py-2.5 px-3 rounded-xl border-2 border-orange-500 bg-orange-50 text-orange-700 text-xs font-bold text-center transition-all">
-            💵 Cash at Counter
-          </button>
-          <button type="button" id="payUpiBtn" onclick="selectPaymentMethod('UPI')" class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold text-center transition-all">
-            📲 UPI / GPay / PhonePe
-          </button>
-        </div>
-
-        <div id="upiBox" class="hidden mt-3 p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-center">
-          <p class="text-[11px] font-bold text-indigo-800 mb-2"><span id="upiPayText">Pay</span> <span id="upiAmountText">₹0</span> via UPI App</p>
-          <img id="upiQrImg" src="" alt="UPI QR Code" class="w-36 h-36 mx-auto rounded-xl border border-white shadow bg-white p-1 mb-2" />
-          <p class="text-[10px] text-slate-600 mb-2">UPI ID: <b id="upiIdDisplay"></b></p>
-          <a id="upiDeepLink" href="#" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow">
-            <span id="upiOpenAppText">Open GPay / PhonePe / Paytm</span>
-          </a>
+        <label id="paymentLabel" class="block text-xs font-bold text-slate-700 mb-1.5">Payment Method</label>
+        <div id="cashOnlyBadge" class="w-full py-2.5 px-3 rounded-xl border-2 border-orange-500 bg-orange-50 text-orange-700 text-xs font-bold text-center">
+          💵 Cash at Counter
         </div>
       </div>
 
@@ -243,17 +220,16 @@
             <p class="text-xs font-extrabold text-slate-900">The Gola Junction</p>
             <p id="billDateText" class="text-[10px] text-slate-500"></p>
           </div>
-          <p id="billTokenText" class="text-2xl font-extrabold text-orange-600">#101</p>
+          <p id="billTokenText" class="text-2xl font-extrabold text-orange-600">#1</p>
         </div>
         <p id="billCustomerText" class="text-xs font-bold text-slate-800 mb-0.5"></p>
         <p id="billTypeText" class="text-[10px] font-bold text-purple-700 mb-2"></p>
         <div id="billItemsText" class="text-[11px] text-slate-700 space-y-1 border-y border-orange-200 py-2 mb-2"></div>
-        <p id="billNoteText" class="hidden text-[10px] text-amber-800 mb-2"></p>
         <div class="flex justify-between font-extrabold text-sm">
           <span>Total</span>
           <span id="billTotalText" class="text-orange-600">₹0</span>
         </div>
-        <p id="billPaymentText" class="text-[10px] font-semibold text-slate-500 text-right mt-0.5"></p>
+        <p id="billPaymentText" class="text-[10px] font-semibold text-slate-500 text-right mt-0.5">Payment: Cash</p>
       </div>
 
       <button id="downloadBillBtn" onclick="downloadBillImage()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3 rounded-xl shadow-md text-sm mb-2">
@@ -277,9 +253,6 @@
   </div>
 
   <script>
-    const SHOP_UPI_ID = "thegolajunction@okaxis";
-    const SHOP_NAME = "The Gola Junction";
-
     const STORAGE_KEY_ORDERS = "tgj_orders_v1";
     const STORAGE_KEY_TOKEN = "tgj_next_token_v1";
     const STORAGE_KEY_MENU = "tgj_menu_v1";
@@ -306,14 +279,11 @@
         dineIn: "🍽️ Dine-In",
         takeAway: "🥡 Take Away (Parcel)",
         autoFillMsg: "👋 Welcome back! Name auto-filled.",
-        noteLabel: "Special Note (Optional)",
-        notePlaceholder: "e.g. Less sweet, extra ice, no spoon...",
-        notePrefix: "📝 Note:",
         multiFlavourSub: "Select 1 to 4 flavours",
         singleFlavourSub: "Select 1 flavour",
         addBtn: "+ ADD",
         soldOut: "Sold Out",
-        viewCart: "View Cart & Pay",
+        viewCart: "View Cart & Confirm",
         modalSubMulti: "Choose 1 to 4 flavours",
         modalSubSingle: "Choose 1 flavour",
         selectedSuffix: "Selected",
@@ -324,18 +294,15 @@
         updateCart: "Update Flavour",
         editFlavourBtn: "✏️ Edit Flavour",
         addDiffFlavourBtn: "+ Alag Flavour",
-        checkoutTitle: "Confirm Order & Payment",
+        checkoutTitle: "Confirm Order",
         totalPayable: "Total Payable",
         nameLabel: "Your Name *",
         namePlaceholder: "Enter your name",
         phoneLabel: "WhatsApp / Phone Number *",
         phonePlaceholder: "10-digit mobile number",
         phoneHint: "We will notify you on WhatsApp when your order is ready.",
-        paymentLabel: "Payment Method *",
+        paymentLabel: "Payment Method",
         cashBtn: "💵 Cash at Counter",
-        upiBtn: "📲 UPI / GPay / PhonePe",
-        upiPayText: "Pay",
-        upiOpenApp: "Open GPay / PhonePe / Paytm",
         placeOrderBtn: "🎟️ Place Order & Generate Token",
         billPopupMsg: "Please download your bill / token card to continue.",
         errName: "Please enter your name to place the order.",
@@ -360,14 +327,11 @@
         dineIn: "🍽️ અહીં ખાવું (Dine-In)",
         takeAway: "🥡 પાર્સલ (Take Away)",
         autoFillMsg: "👋 ફરીથી સ્વાગત છે! નામ ઓટો-ફિલ થઈ ગયું.",
-        noteLabel: "ખાસ સૂચના / નોટ (મરજિયાત)",
-        notePlaceholder: "દા.ત. ઓછું મીઠું, વધારે બરફ...",
-        notePrefix: "📝 નોટ:",
         multiFlavourSub: "૧ થી ૪ ફ્લેવર પસંદ કરો",
         singleFlavourSub: "૧ ફ્લેવર પસંદ કરો",
         addBtn: "+ ઉમેરો",
         soldOut: "ખૂટી ગયું",
-        viewCart: "કાર્ટ જુઓ & પેમેન્ટ",
+        viewCart: "કાર્ટ જુઓ & કન્ફર્મ કરો",
         modalSubMulti: "૧ થી ૪ ફ્લેવર પસંદ કરો",
         modalSubSingle: "૧ ફ્લેવર પસંદ કરો",
         selectedSuffix: "પસંદ કરેલ",
@@ -378,18 +342,15 @@
         updateCart: "ફ્લેવર અપડેટ કરો",
         editFlavourBtn: "✏️ ફ્લેવર બદલો",
         addDiffFlavourBtn: "+ અલગ ફ્લેવર",
-        checkoutTitle: "ઓર્ડર અને પેમેન્ટ કન્ફર્મ કરો",
+        checkoutTitle: "ઓર્ડર કન્ફર્મ કરો",
         totalPayable: "કુલ રકમ",
         nameLabel: "તમારું નામ *",
         namePlaceholder: "તમારું નામ લખો",
         phoneLabel: "WhatsApp / મોબાઈલ નંબર *",
         phonePlaceholder: "૧૦ અંકનો મોબાઈલ નંબર",
         phoneHint: "ઓર્ડર તૈયાર થાય એટલે તમને WhatsApp પર મેસેજ મળશે.",
-        paymentLabel: "પેમેન્ટની રીત *",
+        paymentLabel: "પેમેન્ટની રીત",
         cashBtn: "💵 કાઉન્ટર પર કેશ",
-        upiBtn: "📲 UPI / GPay / PhonePe",
-        upiPayText: "ચૂકવો",
-        upiOpenApp: "GPay / PhonePe / Paytm ખોલો",
         placeOrderBtn: "🎟️ ઓર્ડર કરો & ટોકન મેળવો",
         billPopupMsg: "આગળ વધવા માટે મહેરબાની કરીને તમારું બિલ ડાઉનલોડ કરો.",
         errName: "મહેરબાની કરીને તમારું નામ લખો.",
@@ -414,14 +375,11 @@
         dineIn: "🍽️ यहीं खाएं (Dine-In)",
         takeAway: "🥡 पार्सल (Take Away)",
         autoFillMsg: "👋 फिर से स्वागत है! नाम अपने आप भर गया।",
-        noteLabel: "खास निर्देश / नोट (वैकल्पिक)",
-        notePlaceholder: "जैसे: कम मीठा, एक्स्ट्रा बर्फ...",
-        notePrefix: "📝 नोट:",
         multiFlavourSub: "1 से 4 फ्लेवर चुनें",
         singleFlavourSub: "1 फ्लेवर चुनें",
         addBtn: "+ जोड़ें",
         soldOut: "खत्म",
-        viewCart: "कार्ट देखें और पेमेंट करें",
+        viewCart: "कार्ट देखें और कन्फर्म करें",
         modalSubMulti: "1 से 4 फ्लेवर चुनें",
         modalSubSingle: "1 फ्लेवर चुनें",
         selectedSuffix: "चयनित",
@@ -432,18 +390,15 @@
         updateCart: "फ्लेवर अपडेट करें",
         editFlavourBtn: "✏️ फ्लेवर बदलें",
         addDiffFlavourBtn: "+ अलग फ्लेवर",
-        checkoutTitle: "ऑर्डर और पेमेंट कन्फर्म करें",
+        checkoutTitle: "ऑर्डर कन्फर्म करें",
         totalPayable: "कुल राशि",
         nameLabel: "आपका नाम *",
         namePlaceholder: "अपना नाम दर्ज करें",
         phoneLabel: "WhatsApp / मोबाइल नंबर *",
         phonePlaceholder: "10 अंकों का मोबाइल नंबर",
         phoneHint: "ऑर्डर तैयार होने पर आपको WhatsApp पर सूचना मिलेगी।",
-        paymentLabel: "पेमेंट का तरीका *",
+        paymentLabel: "पेमेंट का तरीका",
         cashBtn: "💵 काउंटर पर कैश",
-        upiBtn: "📲 UPI / GPay / PhonePe",
-        upiPayText: "भुगतान करें",
-        upiOpenApp: "GPay / PhonePe / Paytm खोलें",
         placeOrderBtn: "🎟️ ऑर्डर करें और टोकन पाएं",
         billPopupMsg: "कृपया आगे बढ़ने के लिए अपना बिल / टोकन डाउनलोड करें।",
         errName: "कृपया ऑर्डर देने के लिए अपना नाम दर्ज करें।",
@@ -538,8 +493,8 @@
       ["en", "gu", "hi"].forEach(l => {
         const btn = document.getElementById(`langBtn_${l}`);
         btn.className = l === currentLang
-          ? "px-1.5 py-1 rounded-lg text-[10px] font-extrabold bg-white text-orange-600 shadow-sm transition-all"
-          : "px-1.5 py-1 rounded-lg text-[10px] font-extrabold text-slate-600 transition-all";
+          ? "px-1.5 sm:px-2 py-1 rounded-lg text-[10px] font-extrabold bg-white text-orange-600 shadow-sm transition-all"
+          : "px-1.5 sm:px-2 py-1 rounded-lg text-[10px] font-extrabold text-slate-600 transition-all";
       });
       document.getElementById("headerSub").textContent = t("headerSub");
       document.getElementById("bannerTag").textContent = t("bannerTag");
@@ -554,8 +509,6 @@
       document.getElementById("typeDineInBtn").textContent = t("dineIn");
       document.getElementById("typeTakeAwayBtn").textContent = t("takeAway");
       document.getElementById("autoFillBadge").textContent = t("autoFillMsg");
-      document.getElementById("noteLabel").textContent = t("noteLabel");
-      document.getElementById("orderNoteInput").placeholder = t("notePlaceholder");
       document.getElementById("cartBtnLabel").textContent = t("viewCart");
       document.getElementById("toppingsHeading").textContent = t("toppingsHeading");
       document.getElementById("modalError").textContent = t("modalError");
@@ -568,10 +521,7 @@
       document.getElementById("customerPhoneInput").placeholder = t("phonePlaceholder");
       document.getElementById("phoneHint").textContent = t("phoneHint");
       document.getElementById("paymentLabel").textContent = t("paymentLabel");
-      document.getElementById("payCashBtn").textContent = t("cashBtn");
-      document.getElementById("payUpiBtn").textContent = t("upiBtn");
-      document.getElementById("upiPayText").textContent = t("upiPayText");
-      document.getElementById("upiOpenAppText").textContent = t("upiOpenApp");
+      document.getElementById("cashOnlyBadge").textContent = t("cashBtn");
       document.getElementById("placeOrderBtn").textContent = t("placeOrderBtn");
       document.getElementById("billPopupMsg").textContent = t("billPopupMsg");
     }
@@ -624,8 +574,8 @@
 
     let menuItems = [], flavoursList = [], slushFlavoursList = [], dudhiyuFlavoursList = [], dishToppingsList = [];
     let selectedItem = null, selectedFlavours = [], selectedToppings = [], editingCartIdx = null;
-    let selectedPayment = "Cash", selectedOrderType = "Dine-In";
-    let cart = [], orders = [], nextToken = 101, lastCustomerToken = null, currentBillOrder = null;
+    let selectedOrderType = "Dine-In";
+    let cart = [], orders = [], nextToken = 1, lastCustomerToken = null, currentBillOrder = null;
 
     function getFlavoursForItem(item) {
       if (item.type === "slush") return slushFlavoursList;
@@ -661,7 +611,7 @@
     function loadSavedData() {
       try {
         orders = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDERS)) || [];
-        nextToken = parseInt(localStorage.getItem(STORAGE_KEY_TOKEN), 10) || 101;
+        nextToken = parseInt(localStorage.getItem(STORAGE_KEY_TOKEN), 10) || 1;
       } catch (e) {}
     }
 
@@ -693,7 +643,7 @@
         const maxF = getMaxFlavours(item);
         const isSoldOut = !!item.soldOut;
         return `
-          <div class="bg-white rounded-2xl p-3.5 border shadow-sm flex items-center justify-between gap-3 ${isSoldOut ? "border-slate-200 opacity-60 grayscale-[40%]" : "border-orange-100"}">
+          <div class="bg-white rounded-2xl p-3.5 border shadow-sm flex items-center justify-between gap-3 h-full ${isSoldOut ? "border-slate-200 opacity-60 grayscale-[40%]" : "border-orange-100"}">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center shrink-0">${getCategoryIcon(item.type)}</div>
               <div class="min-w-0">
@@ -842,29 +792,6 @@
       badge.classList.add("hidden");
     }
 
-    function selectPaymentMethod(method) {
-      selectedPayment = method;
-      const cBtn = document.getElementById("payCashBtn"), uBtn = document.getElementById("payUpiBtn"), uBox = document.getElementById("upiBox");
-      if (method === "Cash") {
-        cBtn.className = "py-2.5 px-3 rounded-xl border-2 border-orange-500 bg-orange-50 text-orange-700 text-xs font-bold text-center transition-all";
-        uBtn.className = "py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold text-center transition-all";
-        uBox.classList.add("hidden");
-      } else {
-        uBtn.className = "py-2.5 px-3 rounded-xl border-2 border-indigo-500 bg-indigo-50 text-indigo-700 text-xs font-bold text-center transition-all";
-        cBtn.className = "py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold text-center transition-all";
-        updateUpiDetails(); uBox.classList.remove("hidden");
-      }
-    }
-
-    function updateUpiDetails() {
-      const total = getCartTotal();
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent(SHOP_NAME)}&am=${total}&cu=INR`;
-      document.getElementById("upiAmountText").textContent = `₹${total}`;
-      document.getElementById("upiIdDisplay").textContent = SHOP_UPI_ID;
-      document.getElementById("upiDeepLink").href = upiUrl;
-      document.getElementById("upiQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}`;
-    }
-
     function openCheckout() {
       document.getElementById("checkoutError").classList.add("hidden");
       document.getElementById("checkoutItems").innerHTML = cart.map((item, idx) => `
@@ -891,7 +818,6 @@
         </div>
       `).join("");
       document.getElementById("checkoutTotal").textContent = `₹${getCartTotal()}`;
-      if (selectedPayment === "UPI") updateUpiDetails();
       document.getElementById("checkoutModal").classList.remove("hidden");
     }
 
@@ -902,7 +828,6 @@
     function placeOrder() {
       const nameVal = document.getElementById("customerNameInput").value.trim();
       const phoneRaw = document.getElementById("customerPhoneInput").value.replace(/\D/g, "");
-      const noteVal = document.getElementById("orderNoteInput").value.trim();
       const errBox = document.getElementById("checkoutError");
 
       if (phoneRaw.length !== 10) { errBox.textContent = t("errPhone"); errBox.classList.remove("hidden"); return; }
@@ -918,8 +843,8 @@
         customerName: nameVal,
         customerPhone: phoneRaw,
         orderType: selectedOrderType,
-        note: noteVal,
-        paymentMethod: selectedPayment,
+        note: "",
+        paymentMethod: "Cash",
         items: cart.map(c => ({ ...c })),
         total,
         status: "New",
@@ -933,9 +858,7 @@
       cart = [];
       document.getElementById("customerNameInput").value = "";
       document.getElementById("customerPhoneInput").value = "";
-      document.getElementById("orderNoteInput").value = "";
       document.getElementById("autoFillBadge").classList.add("hidden");
-      selectPaymentMethod("Cash");
       selectOrderType("Dine-In");
       closeCheckout();
       updateCartBar();
@@ -951,7 +874,7 @@
       const o = orders.find(x => x.token === lastCustomerToken);
       if (!o) return;
       const itemsTxt = (o.items || []).map(i => `${i.qty}x ${i.name}${i.flavours?.length ? ` (${i.flavours.join(", ")})` : ""}`).join("\n");
-      const msg = `*The Gola Junction — Order Receipt* 🍧\nToken: *#${o.token}*\nType: ${o.orderType || "Dine-In"}\nName: ${o.customerName}\n\n*Items:*\n${itemsTxt}${o.note ? `\nNote: ${o.note}` : ""}\n\nTotal: *₹${o.total}* (${o.paymentMethod})\nStatus: ${o.status === "New" ? "Order Received ⏳" : "Order Ready ✅"}`;
+      const msg = `*The Gola Junction — Order Receipt* 🍧\nToken: *#${o.token}*\nType: ${o.orderType || "Dine-In"}\nName: ${o.customerName}\n\n*Items:*\n${itemsTxt}\n\nTotal: *₹${o.total}* (Cash)\nStatus: ${o.status === "New" ? "Order Received ⏳" : "Order Ready ✅"}`;
       window.open(`https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
@@ -963,12 +886,10 @@
       document.getElementById("liveTracker").classList.remove("hidden");
       document.getElementById("trackerToken").textContent = `#${order.token}`;
       document.getElementById("trackerOrderType").textContent = order.orderType === "Take Away" ? "🥡 Take Away" : "🍽️ Dine-In";
-      document.getElementById("trackerName").textContent = `${t("trackerNamePrefix")} ${order.customerName} • 📞 ${order.customerPhone} • ₹${order.total} (${order.paymentMethod})`;
+      document.getElementById("trackerName").textContent = `${t("trackerNamePrefix")} ${order.customerName} • 📞 ${order.customerPhone} • ₹${order.total} (Cash)`;
       document.getElementById("trackerItemsList").innerHTML = (order.items || []).map(i =>
         `<div><b>${i.qty}× ${trName(i.name)}</b>${i.flavours?.length ? ` — ${i.flavours.map(trName).join(", ")}` : ""}</div>`
       ).join("");
-      const noteEl = document.getElementById("trackerNote");
-      if (order.note) { noteEl.textContent = `${t("notePrefix")} ${order.note}`; noteEl.classList.remove("hidden"); } else noteEl.classList.add("hidden");
 
       const badge = document.getElementById("trackerStatusBadge"), sNew = document.getElementById("stepNew"), sReady = document.getElementById("stepReady");
       if (order.status === "New") {
@@ -993,10 +914,8 @@
       document.getElementById("billItemsText").innerHTML = (order.items || []).map(i =>
         `<div><b>${i.qty}× ${i.name}</b>${i.flavours?.length ? `<br><span class="text-[10px] text-slate-500">${i.flavours.join(", ")}</span>` : ""}</div>`
       ).join("");
-      const noteEl = document.getElementById("billNoteText");
-      if (order.note) { noteEl.textContent = `Note: ${order.note}`; noteEl.classList.remove("hidden"); } else noteEl.classList.add("hidden");
       document.getElementById("billTotalText").textContent = `₹${order.total}`;
-      document.getElementById("billPaymentText").textContent = `Payment: ${order.paymentMethod || "Cash"}`;
+      document.getElementById("billPaymentText").textContent = `Payment: Cash`;
       document.getElementById("closeBillModalBtn").classList.toggle("hidden", isCompulsory);
       document.getElementById("downloadBillModal").classList.remove("hidden");
     }
