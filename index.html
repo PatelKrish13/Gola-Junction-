@@ -6,6 +6,7 @@
   <title>The Gola Junction — Order Menu</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- Firebase SDK (Compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -25,6 +26,7 @@
       100% { transform: scale(0.95); opacity: 0.9; }
     }
     .animate-pulse-slow { animation: pulse-ring 2s infinite; }
+    #upiQrBox img, #upiQrBox canvas { margin: 0 auto; }
   </style>
 </head>
 <body class="text-slate-800 pb-24">
@@ -79,7 +81,7 @@
         </div>
         <div class="text-right space-y-1">
           <span id="trackerStatusBadge" class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 animate-pulse-slow">
-            💵 Pay Cash at Counter
+            💵 Pay at Counter
           </span>
           <br />
           <span id="trackerOrderType" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-700">
@@ -150,7 +152,7 @@
     </div>
   </div>
 
-  <!-- Checkout Modal (Only Cash, No Remark) -->
+  <!-- Checkout Modal (Cash + Online UPI + Parcel Charge) -->
   <div id="checkoutModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
@@ -172,7 +174,12 @@
 
       <div id="checkoutItems" class="space-y-3 border-y border-slate-100 py-3 my-2"></div>
 
-      <div class="flex justify-between font-extrabold text-base mt-3 mb-4">
+      <div id="parcelChargeRow" class="hidden flex justify-between text-xs font-bold text-purple-700 bg-purple-50 px-3 py-1.5 rounded-lg mb-2">
+        <span>🥡 Take Away (Parcel) Charge</span>
+        <span id="parcelChargeAmount">+₹0</span>
+      </div>
+
+      <div class="flex justify-between font-extrabold text-base mt-2 mb-4">
         <span id="totalPayableLabel">Total Payable</span>
         <span id="checkoutTotal" class="text-orange-600">₹0</span>
       </div>
@@ -192,9 +199,26 @@
       </div>
 
       <div class="mb-4">
-        <label id="paymentLabel" class="block text-xs font-bold text-slate-700 mb-1.5">Payment Method</label>
-        <div id="cashOnlyBadge" class="w-full py-2.5 px-3 rounded-xl border-2 border-orange-500 bg-orange-50 text-orange-700 text-xs font-bold text-center">
-          💵 Cash at Counter
+        <label id="paymentLabel" class="block text-xs font-bold text-slate-700 mb-1.5">Payment Method *</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="payCashBtn" onclick="selectPaymentMethod('Cash')" class="py-2.5 px-3 rounded-xl border-2 border-orange-500 bg-orange-50 text-orange-700 text-xs font-bold text-center transition-all">
+            💵 Cash at Counter
+          </button>
+          <button type="button" id="payUpiBtn" onclick="selectPaymentMethod('UPI')" class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold text-center transition-all">
+            📱 Online (UPI / GPay)
+          </button>
+        </div>
+
+        <!-- Dynamic UPI QR Box -->
+        <div id="upiPaymentSection" class="hidden mt-3 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 text-center">
+          <p class="text-[11px] font-extrabold text-emerald-800 mb-1">Scan & Pay via GPay / PhonePe / Paytm</p>
+          <p id="upiAmountText" class="text-lg font-extrabold text-emerald-700 mb-2">₹0</p>
+          <div id="upiQrBox" class="bg-white p-2.5 rounded-xl inline-block border border-emerald-200 shadow-sm mb-2"></div>
+          <p class="text-[10px] font-semibold text-slate-600 mb-2">UPI ID: <b id="upiIdDisplay"></b></p>
+          <a id="upiAppLink" href="#" class="block w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl shadow">
+            📲 Open UPI App to Pay
+          </a>
+          <p class="text-[10px] text-slate-500 mt-1.5">Pay karya pachi niche <b>Place Order</b> par click karo ane counter par screenshot batavo.</p>
         </div>
       </div>
 
@@ -211,7 +235,7 @@
     <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl text-center">
       <div id="billPopupEmoji" class="text-4xl mb-1.5">💵</div>
       <h3 id="billPopupTitle" class="text-lg font-extrabold text-amber-600">Payment Pending!</h3>
-      <p id="billPopupMsg" class="text-xs font-bold text-amber-600 mt-1 mb-3">Please pay cash at the counter to confirm your order.</p>
+      <p id="billPopupMsg" class="text-xs font-bold text-amber-600 mt-1 mb-3">Please complete payment at the counter to confirm your order.</p>
 
       <div id="printableTicketCard" class="bg-orange-50 border-2 border-dashed border-orange-400 rounded-2xl p-4 text-left mb-4">
         <div class="flex justify-between items-center border-b border-orange-200 pb-2 mb-2">
@@ -224,6 +248,10 @@
         <p id="billCustomerText" class="text-xs font-bold text-slate-800 mb-0.5"></p>
         <p id="billTypeText" class="text-[10px] font-bold text-purple-700 mb-2"></p>
         <div id="billItemsText" class="text-[11px] text-slate-700 space-y-1 border-y border-orange-200 py-2 mb-2"></div>
+        <div id="billParcelRow" class="hidden flex justify-between text-[11px] font-bold text-purple-700 mb-1">
+          <span>Parcel Charge</span>
+          <span id="billParcelText">+₹0</span>
+        </div>
         <div class="flex justify-between font-extrabold text-sm">
           <span>Total</span>
           <span id="billTotalText" class="text-orange-600">₹0</span>
@@ -252,6 +280,11 @@
   </div>
 
   <script>
+    // ======= TAMARO UPI ID AAHI NAKHO =======
+    const MERCHANT_UPI_ID = "YOUR_UPI_ID@okicici";
+    const MERCHANT_UPI_NAME = "The Gola Junction";
+    // =========================================
+
     // Firebase Configuration
     const firebaseConfig = {
       apiKey: "AIzaSyDVWT890ARVH1yh3k5FMBb5t7fakkVaRJ0",
@@ -306,10 +339,11 @@
         phoneLabel: "WhatsApp / Phone Number *",
         phonePlaceholder: "10-digit mobile number",
         phoneHint: "We will notify you on WhatsApp when your order is ready.",
-        paymentLabel: "Payment Method",
+        paymentLabel: "Payment Method *",
         cashBtn: "💵 Cash at Counter",
+        upiBtn: "📱 Online (UPI / GPay)",
         placeOrderBtn: "🎟️ Place Order & Generate Token",
-        billPopupMsg: "Please pay cash at the counter to confirm your order.",
+        billPopupMsg: "Please complete payment at the counter to confirm your order.",
         errName: "Please enter your name to place the order.",
         errPhone: "Please enter a valid 10-digit WhatsApp/Phone number.",
         each: "each",
@@ -354,10 +388,11 @@
         phoneLabel: "WhatsApp / મોબાઈલ નંબર *",
         phonePlaceholder: "૧૦ અંકનો મોબાઈલ નંબર",
         phoneHint: "ઓર્ડર તૈયાર થાય એટલે તમને WhatsApp પર મેસેજ મળશે.",
-        paymentLabel: "પેમેન્ટની રીત",
+        paymentLabel: "પેમેન્ટની રીત *",
         cashBtn: "💵 કાઉન્ટર પર કેશ",
+        upiBtn: "📱 ઓનલાઈન (UPI / GPay)",
         placeOrderBtn: "🎟️ ઓર્ડર કરો & ટોકન મેળવો",
-        billPopupMsg: "ઓર્ડર કન્ફર્મ કરવા માટે કાઉન્ટર પર કેશ જમા કરો.",
+        billPopupMsg: "ઓર્ડર કન્ફર્મ કરવા માટે કાઉન્ટર પર પેમેન્ટ વેરીફાય કરાવો.",
         errName: "મહેરબાની કરીને તમારું નામ લખો.",
         errPhone: "મહેરબાની કરીને ૧૦ અંકનો સાચો મોબાઈલ નંબર લખો.",
         each: "નંગ",
@@ -402,10 +437,11 @@
         phoneLabel: "WhatsApp / मोबाइल नंबर *",
         phonePlaceholder: "10 अंकों का मोबाइल नंबर",
         phoneHint: "ऑर्डर तैयार होने पर आपको WhatsApp पर सूचना मिलेगी।",
-        paymentLabel: "पेमेंट का तरीका",
+        paymentLabel: "पेमेंट का तरीका *",
         cashBtn: "💵 काउंटर पर कैश",
+        upiBtn: "📱 ऑनलाइन (UPI / GPay)",
         placeOrderBtn: "🎟️ ऑर्डर करें और टोकन पाएं",
-        billPopupMsg: "ऑर्डर कन्फर्म करने के लिए कृपया काउंटर पर कैश जमा करें।",
+        billPopupMsg: "ऑर्डर कन्फर्म करने के लिए कृपया काउंटर पर पेमेंट वेरीफाई कराएं।",
         errName: "कृपया ऑर्डर देने के लिए अपना नाम दर्ज करें।",
         errPhone: "कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।",
         each: "प्रति नग",
@@ -478,14 +514,14 @@
     };
 
     const defaultMenuItems = [
-      { id: 1, name: "Stick gola (chuski)", type: "gola", isDish: false, multiFlavour: true, price: 50, soldOut: false },
-      { id: 2, name: "Malai stick gola (malai chuski)", type: "gola", isDish: false, multiFlavour: true, price: 70, soldOut: false },
-      { id: 3, name: "Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 100, soldOut: false },
-      { id: 4, name: "Malai Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 130, soldOut: false },
-      { id: 5, name: "Rajwadi Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 150, soldOut: false },
-      { id: 6, name: "Special Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 180, soldOut: false },
-      { id: 7, name: "Slush", type: "slush", isDish: false, multiFlavour: true, price: 70, soldOut: false },
-      { id: 8, name: "Kathiyawadi Dudhiyu", type: "dudhiyu", isDish: false, multiFlavour: true, price: 60, soldOut: false }
+      { id: 1, name: "Stick gola (chuski)", type: "gola", isDish: false, multiFlavour: true, price: 50, parcelCharge: 0, soldOut: false },
+      { id: 2, name: "Malai stick gola (malai chuski)", type: "gola", isDish: false, multiFlavour: true, price: 70, parcelCharge: 0, soldOut: false },
+      { id: 3, name: "Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 100, parcelCharge: 10, soldOut: false },
+      { id: 4, name: "Malai Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 130, parcelCharge: 10, soldOut: false },
+      { id: 5, name: "Rajwadi Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 150, parcelCharge: 15, soldOut: false },
+      { id: 6, name: "Special Dish Gola", type: "dish", isDish: true, multiFlavour: true, price: 180, parcelCharge: 15, soldOut: false },
+      { id: 7, name: "Slush", type: "slush", isDish: false, multiFlavour: true, price: 70, parcelCharge: 10, soldOut: false },
+      { id: 8, name: "Kathiyawadi Dudhiyu", type: "dudhiyu", isDish: false, multiFlavour: true, price: 60, parcelCharge: 10, soldOut: false }
     ];
 
     const defaultFlavoursList = [
@@ -531,6 +567,7 @@
 
     let selectedItem = null, selectedFlavours = [], selectedToppings = [], editingCartIdx = null;
     let selectedOrderType = "Dine-In";
+    let selectedPaymentMethod = "Cash";
     let cart = [], lastCustomerToken = null, currentBillOrder = null, liveOrdersMap = {};
     let currentLang = localStorage.getItem(STORAGE_KEY_LANG) || "en";
     let myTokens = [];
@@ -584,7 +621,8 @@
       document.getElementById("customerPhoneInput").placeholder = t("phonePlaceholder");
       document.getElementById("phoneHint").textContent = t("phoneHint");
       document.getElementById("paymentLabel").textContent = t("paymentLabel");
-      document.getElementById("cashOnlyBadge").textContent = t("cashBtn");
+      document.getElementById("payCashBtn").textContent = t("cashBtn");
+      document.getElementById("payUpiBtn").textContent = t("upiBtn");
       document.getElementById("placeOrderBtn").textContent = t("placeOrderBtn");
       document.getElementById("billPopupMsg").textContent = t("billPopupMsg");
     }
@@ -599,6 +637,7 @@
         if (data.dudhiyuFlavoursList) dudhiyuFlavoursList = data.dudhiyuFlavoursList;
         if (data.toppingsList) dishToppingsList = data.toppingsList;
         renderMenu();
+        if (!document.getElementById("checkoutModal").classList.contains("hidden")) openCheckout();
       }
     });
 
@@ -655,6 +694,7 @@
         const qty = getItemTotalQty(item.id);
         const maxF = getMaxFlavours(item);
         const isSoldOut = !!item.soldOut;
+        const pCharge = Number(item.parcelCharge || 0);
         return `
           <div class="bg-white rounded-2xl p-3.5 border shadow-sm flex items-center justify-between gap-3 h-full ${isSoldOut ? "border-slate-200 opacity-60 grayscale-[40%]" : "border-orange-100"}">
             <div class="flex items-center gap-3 min-w-0">
@@ -662,7 +702,7 @@
               <div class="min-w-0">
                 <h3 class="font-bold text-sm text-slate-900 leading-snug">${idx + 1}) ${trName(item.name)}</h3>
                 <p class="text-[11px] text-slate-500 mt-0.5">${maxF === 1 ? t("singleFlavourSub") : t("multiFlavourSub")}</p>
-                <p class="text-xs font-extrabold text-orange-600 mt-0.5">₹${item.price}</p>
+                <p class="text-xs font-extrabold text-orange-600 mt-0.5">₹${item.price}${pCharge > 0 ? ` <span class="text-[9px] text-purple-600 font-bold">(+₹${pCharge} Parcel)</span>` : ""}</p>
               </div>
             </div>
             ${isSoldOut ? `<span class="bg-red-100 text-red-600 border border-red-200 font-extrabold text-[10px] px-2.5 py-1.5 rounded-xl shrink-0">${t("soldOut")}</span>`
@@ -772,6 +812,20 @@
     }
 
     function getCartTotal() { return cart.reduce((s, i) => s + (i.unitPrice * i.qty), 0); }
+
+    function getParcelTotal() {
+      if (selectedOrderType !== "Take Away") return 0;
+      return cart.reduce((sum, c) => {
+        const item = menuItems.find(m => m.id === c.itemId);
+        const pCharge = (item && item.parcelCharge) ? Number(item.parcelCharge) : 0;
+        return sum + (pCharge * c.qty);
+      }, 0);
+    }
+
+    function getFinalTotal() {
+      return getCartTotal() + getParcelTotal();
+    }
+
     function updateCartBar() {
       const bar = document.getElementById("cartBar"), totalQty = cart.reduce((s, i) => s + i.qty, 0);
       if (totalQty > 0) { bar.classList.remove("hidden"); document.getElementById("cartCount").textContent = totalQty; document.getElementById("cartTotal").textContent = `₹${getCartTotal()}`; }
@@ -788,6 +842,41 @@
         tBtn.className = "py-2.5 px-3 rounded-xl border-2 border-purple-500 bg-purple-50 text-purple-700 text-xs font-bold text-center transition-all";
         dBtn.className = "py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold text-center transition-all";
       }
+      if (!document.getElementById("checkoutModal").classList.contains("hidden")) openCheckout();
+    }
+
+    function selectPaymentMethod(method) {
+      selectedPaymentMethod = method;
+      const cashBtn = document.getElementById("payCashBtn");
+      const upiBtn = document.getElementById("payUpiBtn");
+      const upiSec = document.getElementById("upiPaymentSection");
+      if (method === "Cash") {
+        cashBtn.className = "py-2.5 px-3 rounded-xl border-2 border-orange-500 bg-orange-50 text-orange-700 text-xs font-bold text-center transition-all";
+        upiBtn.className = "py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold text-center transition-all";
+        upiSec.classList.add("hidden");
+      } else {
+        upiBtn.className = "py-2.5 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-700 text-xs font-bold text-center transition-all";
+        cashBtn.className = "py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold text-center transition-all";
+        upiSec.classList.remove("hidden");
+        renderUpiQr(getFinalTotal());
+      }
+    }
+
+    function renderUpiQr(amount) {
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(MERCHANT_UPI_NAME)}&am=${amount}&cu=INR&tn=${encodeURIComponent("The Gola Junction Order")}`;
+      document.getElementById("upiAmountText").textContent = `₹${amount}`;
+      document.getElementById("upiIdDisplay").textContent = MERCHANT_UPI_ID;
+      document.getElementById("upiAppLink").href = upiUrl;
+      const box = document.getElementById("upiQrBox");
+      box.innerHTML = "";
+      new QRCode(box, {
+        text: upiUrl,
+        width: 150,
+        height: 150,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
     }
 
     async function handlePhoneAutoFill() {
@@ -834,7 +923,19 @@
           </div>
         </div>
       `).join("");
-      document.getElementById("checkoutTotal").textContent = `₹${getCartTotal()}`;
+
+      const parcelTotal = getParcelTotal();
+      const parcelRow = document.getElementById("parcelChargeRow");
+      if (parcelTotal > 0) {
+        parcelRow.classList.remove("hidden");
+        document.getElementById("parcelChargeAmount").textContent = `+₹${parcelTotal}`;
+      } else {
+        parcelRow.classList.add("hidden");
+      }
+
+      const finalTotal = getFinalTotal();
+      document.getElementById("checkoutTotal").textContent = `₹${finalTotal}`;
+      if (selectedPaymentMethod === "UPI") renderUpiQr(finalTotal);
       document.getElementById("checkoutModal").classList.remove("hidden");
     }
 
@@ -864,15 +965,18 @@
           return next;
         });
 
-        const total = getCartTotal();
+        const parcelCharge = getParcelTotal();
+        const total = getFinalTotal();
         const now = new Date();
         const newOrder = {
           token: tokenNum,
           customerName: nameVal,
           customerPhone: phoneRaw,
           orderType: selectedOrderType,
+          parcelCharge,
           note: "",
-          paymentMethod: "Cash",
+          paymentMethod: selectedPaymentMethod,
+          paymentStatus: "Pending",
           items: cart.map(c => ({ ...c })),
           total,
           status: "PendingPayment",
@@ -894,6 +998,7 @@
         document.getElementById("customerPhoneInput").value = "";
         document.getElementById("autoFillBadge").classList.add("hidden");
         selectOrderType("Dine-In");
+        selectPaymentMethod("Cash");
         closeCheckout();
         updateCartBar();
         renderMenu();
@@ -914,8 +1019,9 @@
       const o = liveOrdersMap[lastCustomerToken];
       if (!o) return;
       const itemsTxt = (o.items || []).map(i => `${i.qty}x ${i.name}${i.flavours?.length ? ` (${i.flavours.join(", ")})` : ""}`).join("\n");
-      const statusTxt = o.status === "PendingPayment" ? "Payment Pending 💵" : (o.status === "New" ? "Order Received ⏳" : "Order Ready ✅");
-      const msg = `*The Gola Junction — Order Receipt* 🍧\nToken: *#${o.token}*\nType: ${o.orderType || "Dine-In"}\nName: ${o.customerName}\n\n*Items:*\n${itemsTxt}\n\nTotal: *₹${o.total}* (Cash)\nStatus: ${statusTxt}`;
+      const statusTxt = o.status === "PendingPayment" ? "Payment Pending ⏳" : (o.status === "New" ? "Order Received ⏳" : "Order Ready ✅");
+      const pTxt = o.parcelCharge > 0 ? `\nParcel Charge: ₹${o.parcelCharge}` : "";
+      const msg = `*The Gola Junction — Order Receipt* 🍧\nToken: *#${o.token}*\nType: ${o.orderType || "Dine-In"}\nName: ${o.customerName}\n\n*Items:*\n${itemsTxt}${pTxt}\n\nTotal: *₹${o.total}* (${o.paymentMethod || "Cash"})\nStatus: ${statusTxt}`;
       window.open(`https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
@@ -926,7 +1032,7 @@
       document.getElementById("liveTracker").classList.remove("hidden");
       document.getElementById("trackerToken").textContent = `#${order.token}`;
       document.getElementById("trackerOrderType").textContent = order.orderType === "Take Away" ? "🥡 Take Away" : "🍽️ Dine-In";
-      document.getElementById("trackerName").textContent = `${t("trackerNamePrefix")} ${order.customerName} • 📞 ${order.customerPhone} • ₹${order.total} (Cash)`;
+      document.getElementById("trackerName").textContent = `${t("trackerNamePrefix")} ${order.customerName} • 📞 ${order.customerPhone} • ₹${order.total} (${order.paymentMethod || "Cash"})`;
       document.getElementById("trackerItemsList").innerHTML = (order.items || []).map(i =>
         `<div><b>${i.qty}× ${trName(i.name)}</b>${i.flavours?.length ? ` — ${i.flavours.map(trName).join(", ")}` : ""}</div>`
       ).join("");
@@ -934,7 +1040,7 @@
       const badge = document.getElementById("trackerStatusBadge"), sNew = document.getElementById("stepNew"), sReady = document.getElementById("stepReady");
       if (order.status === "PendingPayment") {
         badge.className = "inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 animate-pulse-slow";
-        badge.textContent = "💵 Pay Cash at Counter";
+        badge.textContent = order.paymentMethod === "UPI" ? "📱 Verifying UPI Payment" : "💵 Pay Cash at Counter";
         sNew.className = "py-2 rounded-lg bg-slate-200 text-slate-500";
         sReady.className = "py-2 rounded-lg bg-slate-100 text-slate-400";
       } else if (order.status === "New") {
@@ -953,6 +1059,7 @@
     function openBillDownloadModal(order, isCompulsory = true) {
       currentBillOrder = order;
       const isPaid = order.status !== "PendingPayment" && order.status !== "Cancelled";
+      const payMethod = order.paymentMethod || "Cash";
 
       const titleEl = document.getElementById("billPopupTitle");
       const emojiEl = document.getElementById("billPopupEmoji");
@@ -965,10 +1072,12 @@
         msgEl.textContent = "Payment received! Your order is sent to the kitchen.";
         msgEl.className = "text-xs font-bold text-emerald-600 mt-1 mb-3";
       } else {
-        emojiEl.textContent = "💵";
+        emojiEl.textContent = payMethod === "UPI" ? "📱" : "💵";
         titleEl.textContent = "Payment Pending!";
         titleEl.className = "text-lg font-extrabold text-amber-600";
-        msgEl.textContent = "Please pay cash at the counter to confirm your order.";
+        msgEl.textContent = payMethod === "UPI"
+          ? "Please show your UPI payment at the counter to confirm."
+          : "Please pay cash at the counter to confirm your order.";
         msgEl.className = "text-xs font-bold text-amber-600 mt-1 mb-3";
       }
 
@@ -979,8 +1088,19 @@
       document.getElementById("billItemsText").innerHTML = (order.items || []).map(i =>
         `<div><b>${i.qty}× ${i.name}</b>${i.flavours?.length ? `<br><span class="text-[10px] text-slate-500">${i.flavours.join(", ")}</span>` : ""}</div>`
       ).join("");
+
+      const pRow = document.getElementById("billParcelRow");
+      if (order.parcelCharge > 0) {
+        pRow.classList.remove("hidden");
+        document.getElementById("billParcelText").textContent = `+₹${order.parcelCharge}`;
+      } else {
+        pRow.classList.add("hidden");
+      }
+
       document.getElementById("billTotalText").textContent = `₹${order.total}`;
-      document.getElementById("billPaymentText").textContent = isPaid ? "Payment: Cash (Paid ✅)" : "Payment: Cash (Pending ⏳)";
+      document.getElementById("billPaymentText").textContent = isPaid
+        ? `Payment: ${payMethod} (Paid ✅)`
+        : `Payment: ${payMethod} (Pending ⏳)`;
       document.getElementById("closeBillModalBtn").classList.toggle("hidden", isCompulsory);
       document.getElementById("downloadBillModal").classList.remove("hidden");
     }
@@ -1016,7 +1136,7 @@
           <div class="border border-orange-100 bg-orange-50/40 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <p class="font-extrabold text-slate-900">#${o.token} • ₹${o.total}</p>
-              <p class="text-[10px] text-slate-500">${o.date || ""} ${o.time || ""} • ${o.orderType || "Dine-In"}</p>
+              <p class="text-[10px] text-slate-500">${o.date || ""} ${o.time || ""} • ${o.orderType || "Dine-In"} • ${o.paymentMethod || "Cash"}</p>
               <p class="text-[11px] text-slate-700 truncate">${(o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ")}</p>
             </div>
             <button onclick="reDownloadBill(${o.token})" class="bg-orange-500 hover:bg-orange-600 text-white font-bold text-[10px] px-3 py-2 rounded-lg shrink-0">📥 Download</button>
