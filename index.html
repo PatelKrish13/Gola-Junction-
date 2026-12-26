@@ -868,7 +868,7 @@
           paymentMethod: "Cash",
           items: cart.map(c => ({ ...c })),
           total,
-          status: "New",
+          status: "PendingPayment",
           date: now.toLocaleDateString('en-IN'),
           time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           createdAt: Date.now()
