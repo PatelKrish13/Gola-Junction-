@@ -462,7 +462,7 @@
 
     function renderKDS() {
       const grid = document.getElementById("kdsOrdersGrid"), empty = document.getElementById("kdsEmpty");
-      const activeOrders = orders.filter(o => o.status !== "Completed");
+      const activeOrders = orders.filter(o => o.status === "New" || o.status === "Ready");;
 
       if (activeOrders.length === 0) { grid.innerHTML = ""; empty.classList.remove("hidden"); updateKdsBadge(); return; }
       empty.classList.add("hidden");
