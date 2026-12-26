@@ -79,7 +79,7 @@
         </div>
         <div class="text-right space-y-1">
           <span id="trackerStatusBadge" class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 animate-pulse-slow">
-            ⏳ Order Received
+            💵 Pay Cash at Counter
           </span>
           <br />
           <span id="trackerOrderType" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-700">
@@ -92,7 +92,7 @@
       <div id="trackerItemsList" class="text-[11px] text-slate-600 bg-orange-50/70 rounded-xl p-2.5 mb-3 space-y-1"></div>
 
       <div class="grid grid-cols-2 gap-2 text-center text-[11px] font-bold mb-3">
-        <div id="stepNew" class="py-2 rounded-lg bg-orange-500 text-white">1. Order Received</div>
+        <div id="stepNew" class="py-2 rounded-lg bg-slate-200 text-slate-500">1. Order Received</div>
         <div id="stepReady" class="py-2 rounded-lg bg-slate-100 text-slate-400">2. Order Ready</div>
       </div>
 
@@ -209,9 +209,9 @@
   <!-- Compulsory Bill Download Popup -->
   <div id="downloadBillModal" class="hidden fixed inset-0 bg-black/75 z-[60] flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl text-center">
-      <div class="text-4xl mb-1.5">🎟️</div>
-      <h3 class="text-lg font-extrabold text-slate-900">Order Confirmed!</h3>
-      <p id="billPopupMsg" class="text-xs font-bold text-orange-600 mt-1 mb-3">Please download your bill / token card to continue.</p>
+      <div id="billPopupEmoji" class="text-4xl mb-1.5">💵</div>
+      <h3 id="billPopupTitle" class="text-lg font-extrabold text-amber-600">Payment Pending!</h3>
+      <p id="billPopupMsg" class="text-xs font-bold text-amber-600 mt-1 mb-3">Please pay cash at the counter to confirm your order.</p>
 
       <div id="printableTicketCard" class="bg-orange-50 border-2 border-dashed border-orange-400 rounded-2xl p-4 text-left mb-4">
         <div class="flex justify-between items-center border-b border-orange-200 pb-2 mb-2">
@@ -228,7 +228,7 @@
           <span>Total</span>
           <span id="billTotalText" class="text-orange-600">₹0</span>
         </div>
-        <p id="billPaymentText" class="text-[10px] font-semibold text-slate-500 text-right mt-0.5">Payment: Cash</p>
+        <p id="billPaymentText" class="text-[10px] font-semibold text-slate-500 text-right mt-0.5">Payment: Cash (Pending ⏳)</p>
       </div>
 
       <button id="downloadBillBtn" onclick="downloadBillImage()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3 rounded-xl shadow-md text-sm mb-2">
@@ -309,7 +309,7 @@
         paymentLabel: "Payment Method",
         cashBtn: "💵 Cash at Counter",
         placeOrderBtn: "🎟️ Place Order & Generate Token",
-        billPopupMsg: "Please download your bill / token card to continue.",
+        billPopupMsg: "Please pay cash at the counter to confirm your order.",
         errName: "Please enter your name to place the order.",
         errPhone: "Please enter a valid 10-digit WhatsApp/Phone number.",
         each: "each",
@@ -357,7 +357,7 @@
         paymentLabel: "પેમેન્ટની રીત",
         cashBtn: "💵 કાઉન્ટર પર કેશ",
         placeOrderBtn: "🎟️ ઓર્ડર કરો & ટોકન મેળવો",
-        billPopupMsg: "આગળ વધવા માટે મહેરબાની કરીને તમારું બિલ ડાઉનલોડ કરો.",
+        billPopupMsg: "ઓર્ડર કન્ફર્મ કરવા માટે કાઉન્ટર પર કેશ જમા કરો.",
         errName: "મહેરબાની કરીને તમારું નામ લખો.",
         errPhone: "મહેરબાની કરીને ૧૦ અંકનો સાચો મોબાઈલ નંબર લખો.",
         each: "નંગ",
@@ -405,7 +405,7 @@
         paymentLabel: "पेमेंट का तरीका",
         cashBtn: "💵 काउंटर पर कैश",
         placeOrderBtn: "🎟️ ऑर्डर करें और टोकन पाएं",
-        billPopupMsg: "कृपया आगे बढ़ने के लिए अपना बिल / टोकन डाउनलोड करें।",
+        billPopupMsg: "ऑर्डर कन्फर्म करने के लिए कृपया काउंटर पर कैश जमा करें।",
         errName: "कृपया ऑर्डर देने के लिए अपना नाम दर्ज करें।",
         errPhone: "कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।",
         each: "प्रति नग",
@@ -605,8 +605,15 @@
     function listenToOrderStatus(tokenNum) {
       db.collection("orders").doc(String(tokenNum)).onSnapshot(doc => {
         if (doc.exists) {
-          liveOrdersMap[tokenNum] = doc.data();
-          if (lastCustomerToken === tokenNum) updateTracker();
+          const orderData = doc.data();
+          liveOrdersMap[tokenNum] = orderData;
+          if (lastCustomerToken === tokenNum) {
+            updateTracker();
+            if (!document.getElementById("downloadBillModal").classList.contains("hidden")) {
+              const isCompulsory = document.getElementById("closeBillModalBtn").classList.contains("hidden");
+              openBillDownloadModal(orderData, isCompulsory);
+            }
+          }
         }
       });
     }
@@ -907,7 +914,8 @@
       const o = liveOrdersMap[lastCustomerToken];
       if (!o) return;
       const itemsTxt = (o.items || []).map(i => `${i.qty}x ${i.name}${i.flavours?.length ? ` (${i.flavours.join(", ")})` : ""}`).join("\n");
-      const msg = `*The Gola Junction — Order Receipt* 🍧\nToken: *#${o.token}*\nType: ${o.orderType || "Dine-In"}\nName: ${o.customerName}\n\n*Items:*\n${itemsTxt}\n\nTotal: *₹${o.total}* (Cash)\nStatus: ${o.status === "New" ? "Order Received ⏳" : "Order Ready ✅"}`;
+      const statusTxt = o.status === "PendingPayment" ? "Payment Pending 💵" : (o.status === "New" ? "Order Received ⏳" : "Order Ready ✅");
+      const msg = `*The Gola Junction — Order Receipt* 🍧\nToken: *#${o.token}*\nType: ${o.orderType || "Dine-In"}\nName: ${o.customerName}\n\n*Items:*\n${itemsTxt}\n\nTotal: *₹${o.total}* (Cash)\nStatus: ${statusTxt}`;
       window.open(`https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
@@ -924,7 +932,12 @@
       ).join("");
 
       const badge = document.getElementById("trackerStatusBadge"), sNew = document.getElementById("stepNew"), sReady = document.getElementById("stepReady");
-      if (order.status === "New") {
+      if (order.status === "PendingPayment") {
+        badge.className = "inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 animate-pulse-slow";
+        badge.textContent = "💵 Pay Cash at Counter";
+        sNew.className = "py-2 rounded-lg bg-slate-200 text-slate-500";
+        sReady.className = "py-2 rounded-lg bg-slate-100 text-slate-400";
+      } else if (order.status === "New") {
         badge.className = "inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 animate-pulse-slow";
         badge.textContent = t("statusReceived");
         sNew.className = "py-2 rounded-lg bg-orange-500 text-white";
@@ -939,6 +952,26 @@
 
     function openBillDownloadModal(order, isCompulsory = true) {
       currentBillOrder = order;
+      const isPaid = order.status !== "PendingPayment" && order.status !== "Cancelled";
+
+      const titleEl = document.getElementById("billPopupTitle");
+      const emojiEl = document.getElementById("billPopupEmoji");
+      const msgEl = document.getElementById("billPopupMsg");
+
+      if (isPaid) {
+        emojiEl.textContent = "✅";
+        titleEl.textContent = "Order Confirmed!";
+        titleEl.className = "text-lg font-extrabold text-emerald-600";
+        msgEl.textContent = "Payment received! Your order is sent to the kitchen.";
+        msgEl.className = "text-xs font-bold text-emerald-600 mt-1 mb-3";
+      } else {
+        emojiEl.textContent = "💵";
+        titleEl.textContent = "Payment Pending!";
+        titleEl.className = "text-lg font-extrabold text-amber-600";
+        msgEl.textContent = "Please pay cash at the counter to confirm your order.";
+        msgEl.className = "text-xs font-bold text-amber-600 mt-1 mb-3";
+      }
+
       document.getElementById("billTokenText").textContent = `#${order.token}`;
       document.getElementById("billDateText").textContent = `${order.date || ""} • ${order.time || ""}`;
       document.getElementById("billCustomerText").textContent = `${order.customerName} • 📞 ${order.customerPhone}`;
@@ -947,6 +980,7 @@
         `<div><b>${i.qty}× ${i.name}</b>${i.flavours?.length ? `<br><span class="text-[10px] text-slate-500">${i.flavours.join(", ")}</span>` : ""}</div>`
       ).join("");
       document.getElementById("billTotalText").textContent = `₹${order.total}`;
+      document.getElementById("billPaymentText").textContent = isPaid ? "Payment: Cash (Paid ✅)" : "Payment: Cash (Pending ⏳)";
       document.getElementById("closeBillModalBtn").classList.toggle("hidden", isCompulsory);
       document.getElementById("downloadBillModal").classList.remove("hidden");
     }
