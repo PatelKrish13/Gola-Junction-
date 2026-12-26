@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Gola Junction — Cash Counter Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Poppins', sans-serif; background-color: #fff7ed; }
+  </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-orange-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-xl shadow">
+          💵
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight text-slate-900">Cash Counter Panel</h1>
+          <p class="text-[11px] font-semibold text-emerald-600">🟢 Live Payment Verification</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="pendingCount" class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1.5 rounded-full">0 Pending</span>
+        <button onclick="playBeep()" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🔔 Test Sound</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Pending Orders List -->
+  <main class="max-w-5xl mx-auto px-4 pt-5">
+    <div class="bg-white rounded-2xl border border-orange-100 p-4 mb-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-base font-extrabold text-slate-900">Orders Waiting for Cash</h2>
+        <p class="text-xs text-slate-500">Tick <b>Cash Received</b> to send order to Kitchen Admin Panel.</p>
+      </div>
+      <p class="text-xs font-bold text-slate-600">Today Collected: <span id="todayCash" class="text-emerald-600 font-extrabold">₹0</span></p>
+    </div>
+
+    <div id="pendingGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+    <div id="pendingEmpty" class="text-center py-16 bg-white rounded-2xl border border-dashed border-orange-300">
+      <div class="text-4xl mb-2">✅</div>
+      <p class="font-bold text-slate-700">No pending cash orders right now</p>
+      <p class="text-xs text-slate-500 mt-1">New customer orders will pop up here automatically.</p>
+    </div>
+  </main>
+
+  <!-- NEW ORDER POP-UP MODAL -->
+  <div id="cashPopupModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border-4 border-emerald-500 text-center">
+      <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mb-2 animate-bounce">
+        💵
+      </div>
+      <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">New Cash Order!</p>
+      <h3 id="popupToken" class="text-4xl font-extrabold text-slate-900 mt-0.5">#1</h3>
+      <p id="popupCustomer" class="text-sm font-bold text-slate-700 mt-1"></p>
+      <p id="popupType" class="text-xs font-semibold text-purple-700"></p>
+
+      <div id="popupItems" class="bg-orange-50 rounded-2xl p-3 my-3 text-left text-xs text-slate-700 space-y-1 max-h-40 overflow-y-auto border border-orange-200"></div>
+
+      <p class="text-xs font-bold text-slate-500">Collect Cash Amount:</p>
+      <p id="popupTotal" class="text-3xl font-extrabold text-orange-600 mb-4">₹0</p>
+
+      <button onclick="approveFromPopup()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-xl shadow-lg text-sm mb-2">
+        ✅ Cash Received • Send to Kitchen
+      </button>
+      <button onclick="closePopup()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">
+        Hold in Queue (Check Later)
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDVWT890ARVH1yh3k5FMBb5t7fakkVaRJ0",
+      authDomain: "the-gola-junction.firebaseapp.com",
+      projectId: "the-gola-junction",
+      storageBucket: "the-gola-junction.firebasestorage.app",
+      messagingSenderId: "271925884976",
+      appId: "1:271925884976:web:0b000b82635fe1514715f5"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let allOrders = [];
+    let activePopupToken = null;
+    let seenTokens = new Set();
+    let firstLoad = true;
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "triangle"; osc.frequency.value = 920; gain.gain.value = 0.25;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 350);
+      } catch (e) {}
+    }
+
+    db.collection("orders").orderBy("createdAt", "desc").onSnapshot(snap => {
+      allOrders = snap.docs.map(doc => doc.data());
+      const pending = allOrders.filter(o => o.status === "PendingPayment");
+
+      if (!firstLoad) {
+        const brandNew = pending.find(o => !seenTokens.has(o.token));
+        if (brandNew) {
+          playBeep();
+          openCashPopup(brandNew);
+        }
+      }
+
+      pending.forEach(o => seenTokens.add(o.token));
+      firstLoad = false;
+      renderPending(pending);
+      updateTodayCash();
+    });
+
+    function updateTodayCash() {
+      const today = new Date().toLocaleDateString('en-IN');
+      const paidToday = allOrders
+        .filter(o => o.date === today && o.status !== "PendingPayment" && o.status !== "Cancelled")
+        .reduce((s, o) => s + (o.total || 0), 0);
+      document.getElementById("todayCash").textContent = `₹${paidToday}`;
+    }
+
+    function openCashPopup(o) {
+      activePopupToken = o.token;
+      document.getElementById("popupToken").textContent = `#${o.token}`;
+      document.getElementById("popupCustomer").textContent = `${o.customerName} • ${o.customerPhone}`;
+      document.getElementById("popupType").textContent = o.orderType === "Take Away" ? "🥡 Take Away (Parcel)" : "🍽️ Dine-In";
+      document.getElementById("popupItems").innerHTML = (o.items || []).map(i =>
+        `<div><b>${i.qty}× ${i.name}</b>${i.flavours?.length ? ` (${i.flavours.join(", ")})` : ""}</div>`
+      ).join("");
+      document.getElementById("popupTotal").textContent = `₹${o.total}`;
+      document.getElementById("cashPopupModal").classList.remove("hidden");
+    }
+
+    function closePopup() {
+      activePopupToken = null;
+      document.getElementById("cashPopupModal").classList.add("hidden");
+    }
+
+    async function approveFromPopup() {
+      if (!activePopupToken) return;
+      const t = activePopupToken;
+      closePopup();
+      await approveCash(t);
+    }
+
+    async function approveCash(token) {
+      await db.collection("orders").doc(String(token)).update({
+        status: "New",
+        paymentStatus: "Paid"
+      });
+    }
+
+    async function cancelOrder(token) {
+      if (!confirm(`Cancel Token #${token}?`)) return;
+      await db.collection("orders").doc(String(token)).update({
+        status: "Cancelled"
+      });
+    }
+
+    function renderPending(pending) {
+      document.getElementById("pendingCount").textContent = `${pending.length} Pending`;
+      const grid = document.getElementById("pendingGrid"), empty = document.getElementById("pendingEmpty");
+      if (!pending.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+      grid.innerHTML = pending.map(o => `
+        <div class="bg-white rounded-2xl border-2 border-amber-400 p-4 shadow-sm">
+          <div class="flex items-start justify-between border-b border-slate-100 pb-2.5 mb-2.5">
+            <div>
+              <p class="text-[10px] font-bold uppercase text-slate-400">Token</p>
+              <p class="text-2xl font-extrabold text-slate-900 leading-none">#${o.token}</p>
+              <p class="text-xs font-bold text-slate-700 mt-1">${o.customerName}</p>
+              <p class="text-[11px] text-slate-500">📞 ${o.customerPhone} • ${o.time}</p>
+            </div>
+            <div class="text-right">
+              <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">⏳ Pay Cash</span>
+              <p class="text-xl font-extrabold text-orange-600 mt-1">₹${o.total}</p>
+            </div>
+          </div>
+          <div class="space-y-1 mb-3 text-xs text-slate-700">
+            ${(o.items || []).map(i => `<div><b>${i.qty}× ${i.name}</b>${i.flavours?.length ? ` (${i.flavours.join(", ")})` : ""}</div>`).join("")}
+          </div>
+          <div class="flex flex-col gap-2">
+            <button onclick="approveCash(${o.token})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2.5 rounded-xl shadow">
+              ✅ Cash Received & Send to Kitchen
+            </button>
+            <button onclick="cancelOrder(${o.token})" class="w-full bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold py-2 rounded-xl">
+              ✕ Cancel Order
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
