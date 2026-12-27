@@ -498,6 +498,34 @@
       if (newStatus === "Ready") playBeep();
       await db.collection("orders").doc(String(token)).update({ status: newStatus });
     }
+    // Exact Category Order List for Kitchen Display
+    const KDS_ITEM_ORDER = [
+      "special dish gola",
+      "rajwadi dish gola",
+      "malai dish gola",
+      "dish gola",
+      "malai stick gola",
+      "stick gola",
+      "slush",
+      "kathiyawadi dudhiyu"
+    ];
+
+    function getItemSortRank(name) {
+      const lower = String(name || "").toLowerCase().trim();
+      for (let idx = 0; idx < KDS_ITEM_ORDER.length; idx++) {
+        if (lower.includes(KDS_ITEM_ORDER[idx])) return idx;
+      }
+      return 999; // Any new custom item will go at the bottom
+    }
+
+    function sortOrderItems(items) {
+      return [...(items || [])].sort((a, b) => {
+        const rankA = getItemSortRank(a.name);
+        const rankB = getItemSortRank(b.name);
+        if (rankA !== rankB) return rankA - rankB;
+        return String(a.name || "").localeCompare(String(b.name || ""));
+      });
+    }
 
     function buildOrderCard(o) {
       const isParcel = o.orderType === "Take Away";
