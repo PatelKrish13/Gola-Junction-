@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Gola Junction — Live Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Firebase SDK (Compat) -->
+  <!-- Firebase SDK (Compoat) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
@@ -552,6 +552,58 @@
           return String(a.name || "").localeCompare(String(b.name || ""));
         });
     }
+    function printOrderBill(token) {
+      const o = orders.find(x => x.token === token);
+      if (!o) return;
+      const groupedItems = groupAndSortOrderItems(o.items);
+
+      const itemsHtml = groupedItems.map(i => `
+        <div style="margin-bottom: 8px; border-bottom: 1px dashed #ccc; padding-bottom: 6px;">
+          <div style="font-size: 16px; font-weight: bold;">${i.qty}x ${i.name}</div>
+          ${i.variants.length ? i.variants.map(v => `
+            <div style="font-size: 13px; padding-left: 8px;">• ${v.label} <b>x${v.count}</b></div>
+          `).join("") : ""}
+        </div>
+      `).join("");
+
+      const printWin = window.open("", "", "width=320,height=500");
+      printWin.document.write(`
+        <html>
+          <head>
+            <title>Token #${o.token}</title>
+            <style>
+              body { font-family: Arial, sans-serif; width: 280px; margin: 0 auto; padding: 10px; color: #000; }
+              .center { text-align: center; }
+              .line { border-top: 1px dashed #000; margin: 8px 0; }
+              @media print { @page { margin: 0; } body { margin: 4px; } }
+            </style>
+          </head>
+          <body>
+            <div class="center">
+              <h2 style="margin: 0; font-size: 18px;">The Gola Junction</h2>
+              <div style="font-size: 28px; font-weight: bold; margin: 4px 0;">Token #${o.token}</div>
+            </div>
+            <div class="line"></div>
+            <div style="font-size: 13px; line-height: 1.5;">
+              <div><b>Name:</b> ${o.customerName || "-"}</div>
+              <div><b>Number:</b> ${o.customerPhone || "-"}</div>
+              <div><b>Date:</b> ${o.date || "-"}</div>
+              <div><b>Time:</b> ${o.time || "-"}</div>
+            </div>
+            <div class="line"></div>
+            <div style="font-size: 13px; font-weight: bold; margin-bottom: 6px;">ITEMS:</div>
+            ${itemsHtml}
+            <script>
+              window.onload = function() {
+                window.print();
+                window.close();
+              };
+            <\/script>
+          </body>
+        </html>
+      `);
+      printWin.document.close();
+    }
 
     function buildOrderCard(o) {
       const isParcel = o.orderType === "Take Away";
@@ -611,7 +663,20 @@
         </div>
       `;
     }
-    
+    <div class="flex flex-col gap-2">
+            <button onclick="printOrderBill(${o.token})" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold py-2.5 rounded-xl shadow">
+              🖨️ Print Bill
+            </button>
+            ${isNew ? `
+              <button onclick="updateOrderStatus(${o.token}, 'Ready')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-base font-extrabold py-3.5 rounded-xl shadow">
+                ✅ Your Order is Ready
+              </button>
+            ` : `
+              <button onclick="updateOrderStatus(${o.token}, 'Completed')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-base font-extrabold py-3.5 rounded-xl shadow">
+                📦 Your Order is Delivered
+              </button>
+            `}
+          </div>
 
     function renderKDS() {
       const board = document.getElementById("kdsBoard");
