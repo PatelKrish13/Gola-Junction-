@@ -494,25 +494,7 @@
       document.getElementById("colReadyBadge").textContent = activeReady;
     }
 
-    // Single-Tab Fast WhatsApp (Reuses "tgj_wa" tab)
-    function sendWhatsAppReady(token) {
-      const o = orders.find(x => x.token === token);
-      if (!o) return;
-      const msg = `Hello ${o.customerName}! Tamaru Token #${o.token} (${o.orderType || "Dine-In"}, ₹${o.total}) ready che. Krupaya The Gola Junction counter par thi lai lo. 🍧`;
-      window.open(`https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(msg)}`, "tgj_wa");
-    }
-
     async function updateOrderStatus(token, newStatus) {
-      if (newStatus === "Ready") playBeep();
-      await db.collection("orders").doc(String(token)).update({ status: newStatus });
-    }
-        sendWhatsAppReady(token);
-      } else {
-        await db.collection("orders").doc(String(token)).update({ status: newStatus });
-      }
-    }
-
-   async function updateOrderStatus(token, newStatus) {
       if (newStatus === "Ready") playBeep();
       await db.collection("orders").doc(String(token)).update({ status: newStatus });
     }
@@ -564,6 +546,7 @@
         </div>
       `;
     }
+
     function renderKDS() {
       const board = document.getElementById("kdsBoard");
       const empty = document.getElementById("kdsEmpty");
