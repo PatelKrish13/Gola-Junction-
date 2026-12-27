@@ -660,21 +660,29 @@ function playReadyAlarm() {
       }
     });
 
-    function listenToOrderStatus(tokenNum) {
-      db.collection("orders").doc(String(tokenNum)).onSnapshot(doc => {
-        if (doc.exists) {
-          const orderData = doc.data();
-          liveOrdersMap[tokenNum] = orderData;
-          if (lastCustomerToken === tokenNum) {
-            updateTracker();
-            if (!document.getElementById("downloadBillModal").classList.contains("hidden")) {
-              const isCompulsory = document.getElementById("closeBillModalBtn").classList.contains("hidden");
-              openBillDownloadModal(orderData, isCompulsory);
-            }
-          }
+   function listenToOrderStatus(tokenNum) {
+  db.collection("orders").doc(String(tokenNum)).onSnapshot(doc => {
+    if (doc.exists) {
+      const orderData = doc.data();
+      const prevStatus = liveOrdersMap[tokenNum] ? liveOrdersMap[tokenNum].status : null;
+      liveOrdersMap[tokenNum] = orderData;
+
+      // Trigger loud alarm + vibration once when order becomes Ready
+      if (orderData.status === "Ready" && prevStatus !== "Ready" && !alertedReadyTokens.has(tokenNum)) {
+        alertedReadyTokens.add(tokenNum);
+        playReadyAlarm();
+      }
+
+      if (lastCustomerToken === tokenNum) {
+        updateTracker();
+        if (!document.getElementById("downloadBillModal").classList.contains("hidden")) {
+          const isCompulsory = document.getElementById("closeBillModalBtn").classList.contains("hidden");
+          openBillDownloadModal(orderData, isCompulsory);
         }
-      });
+      }
     }
+  });
+}
 
     function getFlavoursForItem(item) {
       if (item.type === "slush") return slushFlavoursList;
