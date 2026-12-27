@@ -503,13 +503,18 @@
     }
 
     async function updateOrderStatus(token, newStatus) {
-      if (newStatus === "Ready") {
-        playBeep();
-        await db.collection("orders").doc(String(token)).update({ status: newStatus });
+      if (newStatus === "Ready") playBeep();
+      await db.collection("orders").doc(String(token)).update({ status: newStatus });
+    }
         sendWhatsAppReady(token);
       } else {
         await db.collection("orders").doc(String(token)).update({ status: newStatus });
       }
+    }
+
+   async function updateOrderStatus(token, newStatus) {
+      if (newStatus === "Ready") playBeep();
+      await db.collection("orders").doc(String(token)).update({ status: newStatus });
     }
 
     function buildOrderCard(o) {
@@ -548,21 +553,17 @@
           <div class="flex flex-col gap-2">
             ${isNew ? `
               <button onclick="updateOrderStatus(${o.token}, 'Ready')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-base font-extrabold py-3.5 rounded-xl shadow">
-                ✅ Mark Order Ready
+                ✅ Your Order is Ready
               </button>
             ` : `
-              <button onclick="sendWhatsAppReady(${o.token})" class="w-full bg-green-600 hover:bg-green-700 text-white text-sm font-bold py-2.5 rounded-xl">
-                📲 Send WhatsApp Ready Msg
-              </button>
-              <button onclick="updateOrderStatus(${o.token}, 'Completed')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold py-2.5 rounded-xl">
-                ✓ Handed Over & Clear
+              <button onclick="updateOrderStatus(${o.token}, 'Completed')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-base font-extrabold py-3.5 rounded-xl shadow">
+                📦 Your Order is Delivered
               </button>
             `}
           </div>
         </div>
       `;
     }
-
     function renderKDS() {
       const board = document.getElementById("kdsBoard");
       const empty = document.getElementById("kdsEmpty");
