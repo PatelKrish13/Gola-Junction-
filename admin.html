@@ -468,17 +468,23 @@
     }
 
     function sendWhatsAppReady(token) {
-      const o = orders.find(x => x.token === token);
-      if (!o) return;
-      const msg = `Hello ${o.customerName}! Tamaru Token #${o.token} (${o.orderType || "Dine-In"}, ₹${o.total}) ready che. Krupaya The Gola Junction counter par thi lai lo. 🍧`;
-      window.open(`https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(msg)}`, "_blank");
-    }
+  const o = orders.find(x => x.token === token);
+  if (!o) return;
+  const msg = `Hello ${o.customerName}! Your Token #${o.token} (${o.orderType || "Dine-In"}, ₹${o.total}) is ready. Krupaya The Gola Junction counter par thi lai lo. 🍧`;
+  // Uses fixed tab name "tgj_wa" so it reuses the SAME tab instead of opening 20 new tabs
+  window.open(`https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(msg)}`, "tgj_wa");
+}
 
-    async function updateOrderStatus(token, newStatus) {
-      if (newStatus === "Ready") playBeep();
-      await db.collection("orders").doc(String(token)).update({ status: newStatus });
-    }
-
+async function updateOrderStatus(token, newStatus) {
+  if (newStatus === "Ready") {
+    playBeep();
+    await db.collection("orders").doc(String(token)).update({ status: newStatus });
+    // Automatically open WhatsApp in the single reused tab right after marking Ready
+    sendWhatsAppReady(token);
+  } else {
+    await db.collection("orders").doc(String(token)).update({ status: newStatus });
+  }
+}
     function renderKDS() {
       const grid = document.getElementById("kdsOrdersGrid"), empty = document.getElementById("kdsEmpty");
       const activeOrders = orders.filter(o => o.status === "New" || o.status === "Ready");
