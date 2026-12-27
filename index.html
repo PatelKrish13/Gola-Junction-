@@ -27,71 +27,105 @@
     }
     .animate-pulse-slow { animation: pulse-ring 2s infinite; }
     #upiQrBox img, #upiQrBox canvas { margin: 0 auto; }
-    /* Splash Intro Animation */
+
+    /* Upgraded Splash Intro Animation */
     #introSplash {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 50%, #fed7aa 100%);
+      background: radial-gradient(circle at center, #fff7ed 0%, #ffedd5 45%, #fed7aa 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: transform 0.7s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease;
+      overflow: hidden;
+      transition: transform 0.75s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease;
     }
     #introSplash.hide-splash {
-      transform: translateY(-100%);
+      transform: translateY(-100%) scale(0.98);
       opacity: 0;
       pointer-events: none;
     }
     @keyframes spinDish {
-      0% { transform: rotate(0deg) scale(0.5); opacity: 0; }
-      25% { opacity: 1; transform: rotate(90deg) scale(1.05); }
-      85% { transform: rotate(360deg) scale(1); opacity: 1; }
-      100% { transform: rotate(380deg) scale(1.1); opacity: 1; }
+      0% { transform: rotate(0deg) scale(0.4); opacity: 0; }
+      25% { opacity: 1; transform: rotate(120deg) scale(1.08); }
+      75% { transform: rotate(360deg) scale(1); opacity: 1; }
+      100% { transform: rotate(450deg) scale(1.05); opacity: 1; }
     }
     @keyframes bounceGola {
-      0% { transform: translateY(-60px) scale(0.6); opacity: 0; }
-      40% { transform: translateY(0px) scale(1.15); opacity: 1; }
-      60% { transform: translateY(-12px) scale(0.95); }
-      80% { transform: translateY(0px) scale(1.05); }
-      100% { transform: translateY(0px) scale(1); opacity: 1; }
+      0% { transform: translateY(-90px) scale(0.5) rotate(-15deg); opacity: 0; }
+      45% { transform: translateY(5px) scale(1.18) rotate(8deg); opacity: 1; }
+      65% { transform: translateY(-14px) scale(0.96) rotate(-4deg); }
+      85% { transform: translateY(0px) scale(1.04) rotate(0deg); }
+      100% { transform: translateY(0px) scale(1) rotate(0deg); opacity: 1; }
     }
-    .dish-spin {
-      animation: spinDish 2.2s ease-out forwards;
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
-    .gola-pop {
-      animation: bounceGola 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    @keyframes counterSpin {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
     }
-    /* Menu Sliding Animation */
-    @keyframes slideUpMenu {
-      from { transform: translateY(45px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+    @keyframes glowPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.45; }
+      50% { transform: scale(1.22); opacity: 0.85; }
     }
-    .menu-slide-in {
-      animation: slideUpMenu 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    @keyframes titlePop {
+      0% { transform: translateY(20px); opacity: 0; letter-spacing: 0.15em; }
+      100% { transform: translateY(0); opacity: 1; letter-spacing: 0.025em; }
+    }
+    .dish-spin { animation: spinDish 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .gola-pop { animation: bounceGola 1.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .orbit-ring { animation: orbitSpin 6s linear infinite; }
+    .orbit-item { animation: counterSpin 6s linear infinite; }
+    .glow-ring { animation: glowPulse 2s ease-in-out infinite; }
+    .title-pop { animation: titlePop 0.9s ease-out 0.35s both; }
+
+    /* Staggered Menu Card Sliding Animation */
+    @keyframes cardSlideUp {
+      from { transform: translateY(40px) scale(0.96); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .card-animate {
+      animation: cardSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
   </style>
 </head>
 <body class="text-slate-800 pb-24">
 
-  <!-- INTRO ANIMATION SPLASH -->
+  <!-- UPGRADED INTRO ANIMATION SPLASH -->
   <div id="introSplash" onclick="hideIntroSplash()">
-    <div class="relative flex items-center justify-center w-44 h-44 mb-4">
-      <!-- Spinning Dish Ring -->
-      <div class="dish-spin absolute inset-0 rounded-full border-8 border-dashed border-orange-500 bg-white shadow-2xl flex items-center justify-center">
-        <div class="w-28 h-28 rounded-full border-4 border-amber-300 bg-gradient-to-br from-orange-100 to-rose-100 flex items-center justify-center">
+    <div class="relative flex items-center justify-center w-64 h-64 mb-5">
+      <!-- Soft Glow Ring -->
+      <div class="glow-ring absolute w-48 h-48 rounded-full bg-orange-400/30 blur-xl"></div>
+
+      <!-- Orbiting Flavour Emojis -->
+      <div class="orbit-ring absolute inset-0">
+        <span class="orbit-item absolute top-0 left-1/2 -translate-x-1/2 text-2xl drop-shadow">🍇</span>
+        <span class="orbit-item absolute bottom-0 left-1/2 -translate-x-1/2 text-2xl drop-shadow">🥭</span>
+        <span class="orbit-item absolute left-0 top-1/2 -translate-y-1/2 text-2xl drop-shadow">🌹</span>
+        <span class="orbit-item absolute right-0 top-1/2 -translate-y-1/2 text-2xl drop-shadow">🍫</span>
+        <span class="orbit-item absolute top-7 right-7 text-xl drop-shadow">🍊</span>
+        <span class="orbit-item absolute bottom-7 left-7 text-xl drop-shadow">🧊</span>
+      </div>
+
+      <!-- Spinning Dish -->
+      <div class="dish-spin relative w-44 h-44 rounded-full border-8 border-dashed border-orange-500 bg-white shadow-2xl flex items-center justify-center">
+        <div class="w-32 h-32 rounded-full border-4 border-amber-300 bg-gradient-to-br from-orange-100 to-rose-100 flex items-center justify-center">
           <span class="text-5xl">🍽️</span>
         </div>
       </div>
+
       <!-- Bouncing Gola on Top -->
-      <div class="gola-pop relative z-10 text-7xl drop-shadow-xl">
+      <div class="gola-pop absolute z-10 text-7xl drop-shadow-2xl">
         🍧
       </div>
     </div>
-    <h1 class="text-2xl font-extrabold text-orange-700 tracking-wide">The Gola Junction</h1>
-    <p class="text-xs font-bold text-orange-500 mt-1 animate-pulse">Loading Fresh Menu...</p>
-    <p class="text-[10px] text-slate-500 mt-6">Tap anywhere to skip</p>
+
+    <h1 class="title-pop text-3xl font-extrabold text-orange-700 text-center px-4">The Gola Junction</h1>
+    <p class="title-pop text-xs font-bold text-orange-500 mt-1 animate-pulse">Preparing Fresh Menu...</p>
+    <p class="text-[10px] text-slate-500 mt-8">Tap anywhere to skip</p>
   </div>
 
   <!-- Top Header -->
@@ -640,7 +674,7 @@
           setTimeout(() => {
             const osc = ctx.createOscillator(), gain = ctx.createGain();
             osc.type = "triangle";
-            osc.frequency.value = 1046; // Loud sharp bell tone
+            osc.frequency.value = 1046;
             gain.gain.value = 0.35;
             osc.connect(gain); gain.connect(ctx.destination);
             osc.start();
@@ -727,7 +761,6 @@
           const prevStatus = liveOrdersMap[tokenNum] ? liveOrdersMap[tokenNum].status : null;
           liveOrdersMap[tokenNum] = orderData;
 
-          // Trigger loud alarm + vibration once when order becomes Ready
           if (orderData.status === "Ready" && prevStatus !== "Ready" && !alertedReadyTokens.has(tokenNum)) {
             alertedReadyTokens.add(tokenNum);
             playReadyAlarm();
@@ -1243,19 +1276,23 @@
     function hideIntroSplash() {
       const splash = document.getElementById("introSplash");
       if (!splash || splash.classList.contains("hide-splash")) return;
+      if (introTimer) clearTimeout(introTimer);
       splash.classList.add("hide-splash");
-      // Animate main menu container sliding up
-      const menuGrid = document.getElementById("menuList") || document.querySelector("main");
-      if (menuGrid) {
-        menuGrid.classList.remove("menu-slide-in");
-        void menuGrid.offsetWidth; // trigger reflow
-        menuGrid.classList.add("menu-slide-in");
-      }
-      setTimeout(() => { splash.style.display = "none"; }, 750);
+
+      // Animate every menu card one by one (staggered slide-up)
+      const cards = document.querySelectorAll("#menuList > div");
+      cards.forEach((card, index) => {
+        card.classList.remove("card-animate");
+        void card.offsetWidth;
+        card.style.animationDelay = `${index * 0.08}s`;
+        card.classList.add("card-animate");
+      });
+
+      setTimeout(() => { splash.style.display = "none"; }, 800);
     }
 
     window.addEventListener("load", () => {
-      introTimer = setTimeout(hideIntroSplash, 2300); // 2.3 sec auto hide
+      introTimer = setTimeout(hideIntroSplash, 2900); // ~2.9 sec auto hide
     });
   </script>
 </body>
