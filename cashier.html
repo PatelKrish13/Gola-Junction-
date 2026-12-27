@@ -28,7 +28,6 @@
       </div>
       <div class="flex items-center gap-2">
         <span id="pendingCount" class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1.5 rounded-full">0 Pending</span>
-        <button onclick="openSimpleCalc()" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm">🧮 Calculator</button>
         <button onclick="playBeep()" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🔔 Test Sound</button>
       </div>
     </div>
@@ -39,7 +38,7 @@
     <div class="bg-white rounded-2xl border border-orange-100 p-4 mb-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
       <div>
         <h2 class="text-base font-extrabold text-slate-900">Orders Waiting for Payment</h2>
-        <p class="text-xs text-slate-500">Discount (%) aapo, Cash order ma Change check karo & <b>Payment Received</b> tick karo.</p>
+        <p class="text-xs text-slate-500">Discount (%) aapo, Cash order ma note tap kari Change check karo & <b>Payment Received</b> tick karo.</p>
       </div>
       <div class="flex gap-3 text-xs font-bold text-slate-600">
         <span>💵 Cash: <b id="todayCash" class="text-emerald-600">₹0</b></span>
@@ -67,11 +66,11 @@
       <p id="popupCustomer" class="text-sm font-bold text-slate-700 mt-0.5"></p>
       <p id="popupType" class="text-xs font-semibold text-purple-700"></p>
 
-      <div id="popupItems" class="bg-orange-50 rounded-2xl p-3 my-2.5 text-left text-xs text-slate-700 space-y-1 max-h-32 overflow-y-auto border border-orange-200"></div>
+      <div id="popupItems" class="bg-orange-50 rounded-2xl p-3 my-2.5 text-left text-xs text-slate-700 space-y-1 max-h-28 overflow-y-auto border border-orange-200"></div>
 
       <p id="popupParcel" class="hidden text-xs font-bold text-purple-700 mb-1"></p>
 
-      <!-- Popup Discount & Cash-Only Change Calculator -->
+      <!-- Popup Discount & Built-in Cash Given Calculator -->
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left space-y-2 mb-3">
         <div class="flex items-center justify-between gap-2 text-xs">
           <label class="font-bold text-slate-600">Discount (%):</label>
@@ -82,15 +81,27 @@
           <span id="popupDiscountAmt">-₹0</span>
         </div>
         <div class="flex justify-between items-center border-t border-slate-200 pt-1.5">
-          <span class="text-xs font-bold text-slate-600">Final Payable:</span>
+          <span class="text-xs font-bold text-slate-600">Final Bill:</span>
           <span id="popupTotal" class="text-2xl font-extrabold text-orange-600">₹0</span>
         </div>
-        <div id="popupChangeBox" class="hidden border-t border-slate-200 pt-2 space-y-1.5">
+
+        <!-- Inline Cash Calculator (Only for Cash Orders) -->
+        <div id="popupChangeBox" class="hidden border-t border-slate-200 pt-2 space-y-2">
           <div class="flex items-center justify-between gap-2 text-xs">
-            <label class="font-bold text-slate-600">Cash Given (₹):</label>
-            <input id="popupCashGiven" type="number" placeholder="e.g. 1000" oninput="updatePopupCalc()" class="w-24 border border-emerald-300 rounded-lg px-2 py-1 text-right font-extrabold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <label class="font-bold text-slate-700">Cash Given (₹):</label>
+            <input id="popupCashGiven" type="number" placeholder="0" oninput="updatePopupCalc()" class="w-28 border-2 border-emerald-400 rounded-lg px-2 py-1 text-right font-extrabold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
-          <div id="popupChangeResult" class="text-xs font-extrabold text-right text-slate-500">Return Change: ₹0</div>
+          <!-- Quick Cash Note Buttons -->
+          <div class="grid grid-cols-5 gap-1 text-[10px] font-extrabold">
+            <button type="button" onclick="popupAddCash(100)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 py-1.5 rounded-lg">+100</button>
+            <button type="button" onclick="popupAddCash(200)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 py-1.5 rounded-lg">+200</button>
+            <button type="button" onclick="popupAddCash(500)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 py-1.5 rounded-lg">+500</button>
+            <button type="button" onclick="popupAddCash(1000)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 py-1.5 rounded-lg">+1000</button>
+            <button type="button" onclick="popupClearCash()" class="bg-red-100 hover:bg-red-200 text-red-700 py-1.5 rounded-lg">C</button>
+          </div>
+          <div id="popupChangeResult" class="text-sm font-extrabold text-center py-1.5 rounded-xl bg-white border border-slate-200 text-slate-500">
+            Return Change: ₹0
+          </div>
         </div>
       </div>
 
@@ -100,41 +111,6 @@
       <button onclick="closePopup()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs">
         Hold in Queue (Check Later)
       </button>
-    </div>
-  </div>
-
-  <!-- SIMPLE BUILT-IN CALCULATOR MODAL -->
-  <div id="simpleCalcModal" class="hidden fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-xs rounded-3xl p-4 shadow-2xl border border-orange-200">
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="text-sm font-extrabold text-slate-900">🧮 Simple Calculator</h3>
-        <button onclick="closeSimpleCalc()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
-      </div>
-      <input id="calcDisplay" type="text" readonly value="0" class="w-full bg-slate-900 text-white text-right text-2xl font-extrabold rounded-2xl px-3.5 py-3 mb-3 tracking-wide" />
-      <div class="grid grid-cols-4 gap-2 text-sm font-extrabold">
-        <button onclick="calcClear()" class="bg-red-100 text-red-600 py-3 rounded-xl hover:bg-red-200">C</button>
-        <button onclick="calcBack()" class="bg-slate-100 text-slate-700 py-3 rounded-xl hover:bg-slate-200">⌫</button>
-        <button onclick="calcAppend('/')" class="bg-orange-100 text-orange-700 py-3 rounded-xl hover:bg-orange-200">÷</button>
-        <button onclick="calcAppend('*')" class="bg-orange-100 text-orange-700 py-3 rounded-xl hover:bg-orange-200">×</button>
-
-        <button onclick="calcAppend('7')" class="bg-slate-100 py-3 rounded-xl hover:bg-slate-200">7</button>
-        <button onclick="calcAppend('8')" class="bg-slate-100 py-3 rounded-xl hover:bg-slate-200">8</button>
-        <button onclick="calcAppend('9')" class="bg-slate-100 py-3 rounded-xl hover:bg-slate-200">9</button>
-        <button onclick="calcAppend('-')" class="bg-orange-100 text-orange-700 py-3 rounded-xl hover:bg-orange-200">−</button>
-
-        <button onclick="calcAppend('4')" class="bg-slate-100 py-3 rounded-xl hover:bg-slate-200">4</button>
-        <button onclick="calcAppend('5')" class="bg-slate-100 py-3 rounded-xl hover:bg-slate-200">5</button>
-        <button onclick="calcAppend('6')" class="bg-slate-100 py-3 rounded-xl hover:bg-slate-200">6</button>
-        <button onclick="calcAppend('+')" class="bg-orange-100 text-orange-700 py-3 rounded-xl hover:bg-orange-200">+</button>
-
-        <button onclick="calcAppend('1')" class="bg-slate-100 py-3 rounded-xl hover:bg-slate-200">1</button>
-        <button onclick="calcAppend('2')" class="bg-slate-100 py-3 rounded-xl hover:bg-slate-200">2</button>
-        <button onclick="calcAppend('3')" class="bg-slate-100 py-3 rounded-xl hover:bg-slate-200">3</button>
-        <button onclick="calcEval()" class="row-span-2 bg-emerald-600 text-white py-3 rounded-xl hover:bg-emerald-700 flex items-center justify-center">=</button>
-
-        <button onclick="calcAppend('0')" class="col-span-2 bg-slate-100 py-3 rounded-xl hover:bg-slate-200">0</button>
-        <button onclick="calcAppend('.')" class="bg-slate-100 py-3 rounded-xl hover:bg-slate-200">.</button>
-      </div>
     </div>
   </div>
 
@@ -154,27 +130,6 @@
     let activePopupOrder = null;
     let seenTokens = new Set();
     let firstLoad = true;
-
-    // Simple Calculator Functions
-    let calcExpr = "";
-    function openSimpleCalc() { document.getElementById("simpleCalcModal").classList.remove("hidden"); }
-    function closeSimpleCalc() { document.getElementById("simpleCalcModal").classList.add("hidden"); }
-    function calcClear() { calcExpr = ""; document.getElementById("calcDisplay").value = "0"; }
-    function calcBack() { calcExpr = calcExpr.slice(0, -1); document.getElementById("calcDisplay").value = calcExpr || "0"; }
-    function calcAppend(val) {
-      if (calcExpr === "Error") calcExpr = "";
-      calcExpr += val;
-      document.getElementById("calcDisplay").value = calcExpr;
-    }
-    function calcEval() {
-      try {
-        const res = Function('"use strict";return (' + calcExpr + ')')();
-        calcExpr = Number.isFinite(res) ? String(Math.round(res * 100) / 100) : "Error";
-      } catch (e) {
-        calcExpr = "Error";
-      }
-      document.getElementById("calcDisplay").value = calcExpr;
-    }
 
     function playBeep() {
       try {
@@ -220,6 +175,31 @@
       return { d, discAmt, finalAmt };
     }
 
+    // Popup Quick Cash Buttons
+    function popupAddCash(amt) {
+      const el = document.getElementById("popupCashGiven");
+      el.value = (Number(el.value) || 0) + amt;
+      updatePopupCalc();
+    }
+    function popupClearCash() {
+      document.getElementById("popupCashGiven").value = "";
+      updatePopupCalc();
+    }
+
+    // Card Quick Cash Buttons
+    function cardAddCash(token, origTotal, amt) {
+      const el = document.getElementById(`given_${token}`);
+      if (!el) return;
+      el.value = (Number(el.value) || 0) + amt;
+      updateCardCalc(token, origTotal);
+    }
+    function cardClearCash(token, origTotal) {
+      const el = document.getElementById(`given_${token}`);
+      if (!el) return;
+      el.value = "";
+      updateCardCalc(token, origTotal);
+    }
+
     function openCashPopup(o) {
       activePopupOrder = o;
       const isCash = (o.paymentMethod || "Cash") === "Cash";
@@ -261,17 +241,20 @@
       }
       document.getElementById("popupTotal").textContent = `₹${finalAmt}`;
 
-      const given = Number(document.getElementById("popupCashGiven").value);
+      const givenVal = document.getElementById("popupCashGiven").value;
       const resEl = document.getElementById("popupChangeResult");
-      if (!document.getElementById("popupCashGiven").value) {
+      if (!givenVal) {
         resEl.textContent = "Return Change: ₹0";
-        resEl.className = "text-xs font-extrabold text-right text-slate-500";
-      } else if (given >= finalAmt) {
-        resEl.textContent = `Return Change: ₹${given - finalAmt}`;
-        resEl.className = "text-sm font-extrabold text-right text-emerald-700";
+        resEl.className = "text-sm font-extrabold text-center py-1.5 rounded-xl bg-white border border-slate-200 text-slate-500";
       } else {
-        resEl.textContent = `Short by: ₹${finalAmt - given}`;
-        resEl.className = "text-xs font-extrabold text-right text-red-600";
+        const given = Number(givenVal);
+        if (given >= finalAmt) {
+          resEl.textContent = `Return Change: ₹${given - finalAmt}`;
+          resEl.className = "text-sm font-extrabold text-center py-1.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-800";
+        } else {
+          resEl.textContent = `Short by: ₹${finalAmt - given}`;
+          resEl.className = "text-sm font-extrabold text-center py-1.5 rounded-xl bg-red-100 border border-red-300 text-red-700";
+        }
       }
     }
 
@@ -306,15 +289,15 @@
       if (givenEl && changeEl) {
         if (!givenEl.value) {
           changeEl.textContent = "Return Change: ₹0";
-          changeEl.className = "text-[11px] font-bold text-right text-slate-500";
+          changeEl.className = "text-xs font-extrabold text-center py-1 rounded-lg bg-white border border-slate-200 text-slate-500";
         } else {
           const given = Number(givenEl.value);
           if (given >= finalAmt) {
             changeEl.textContent = `Return Change: ₹${given - finalAmt}`;
-            changeEl.className = "text-xs font-extrabold text-right text-emerald-700";
+            changeEl.className = "text-xs font-extrabold text-center py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800";
           } else {
             changeEl.textContent = `Short by: ₹${finalAmt - given}`;
-            changeEl.className = "text-[11px] font-extrabold text-right text-red-600";
+            changeEl.className = "text-xs font-extrabold text-center py-1 rounded-lg bg-red-100 border border-red-300 text-red-700";
           }
         }
       }
@@ -376,7 +359,7 @@
             ${o.parcelCharge > 0 ? `<p class="text-[11px] font-bold text-purple-700 pt-1">+ ₹${o.parcelCharge} Parcel Charge</p>` : ""}
           </div>
 
-          <!-- Discount & Cash-Only Change Box -->
+          <!-- Discount & Inline Cash Given Calculator -->
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 mb-3 space-y-2">
             <div class="flex items-center justify-between text-xs">
               <label class="font-bold text-slate-600">Discount (%):</label>
@@ -384,12 +367,19 @@
             </div>
             <p id="discAmt_${o.token}" class="hidden text-[11px] font-bold text-emerald-600 text-right"></p>
             ${isCash ? `
-            <div class="border-t border-slate-200 pt-2 space-y-1">
+            <div class="border-t border-slate-200 pt-2 space-y-1.5">
               <div class="flex items-center justify-between text-xs">
-                <label class="font-bold text-slate-600">Cash Given (₹):</label>
-                <input id="given_${o.token}" type="number" placeholder="e.g. 1000" oninput="updateCardCalc(${o.token}, ${orig})" class="w-24 border border-emerald-300 rounded-lg px-2 py-1 text-right font-extrabold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+                <label class="font-bold text-slate-700">Cash Given (₹):</label>
+                <input id="given_${o.token}" type="number" placeholder="0" oninput="updateCardCalc(${o.token}, ${orig})" class="w-24 border-2 border-emerald-400 rounded-lg px-2 py-1 text-right font-extrabold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400" />
               </div>
-              <p id="change_${o.token}" class="text-[11px] font-bold text-right text-slate-500">Return Change: ₹0</p>
+              <div class="grid grid-cols-5 gap-1 text-[10px] font-extrabold">
+                <button type="button" onclick="cardAddCash(${o.token}, ${orig}, 100)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 py-1 rounded-lg">+100</button>
+                <button type="button" onclick="cardAddCash(${o.token}, ${orig}, 200)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 py-1 rounded-lg">+200</button>
+                <button type="button" onclick="cardAddCash(${o.token}, ${orig}, 500)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 py-1 rounded-lg">+500</button>
+                <button type="button" onclick="cardAddCash(${o.token}, ${orig}, 1000)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 py-1 rounded-lg">+1000</button>
+                <button type="button" onclick="cardClearCash(${o.token}, ${orig})" class="bg-red-100 hover:bg-red-200 text-red-700 py-1 rounded-lg">C</button>
+              </div>
+              <p id="change_${o.token}" class="text-xs font-extrabold text-center py-1 rounded-lg bg-white border border-slate-200 text-slate-500">Return Change: ₹0</p>
             </div>
             ` : ""}
           </div>
