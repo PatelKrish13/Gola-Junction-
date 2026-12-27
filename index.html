@@ -102,8 +102,8 @@
         <button onclick="reDownloadBill(lastCustomerToken)" class="bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold py-2.5 rounded-xl shadow-sm">
           📥 Download Bill
         </button>
-        <button id="whatsappReceiptBtn" onclick="sendCustomerWhatsAppReceipt()" class="bg-green-600 hover:bg-green-700 text-white text-[11px] font-bold py-2.5 rounded-xl shadow-sm">
-          📲 WhatsApp Bill
+       <button onclick="reDownloadBill(lastCustomerToken)" class="w-full bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold py-2.5 rounded-xl shadow-sm">
+          📥 View & Download Bill
         </button>
       </div>
     </div>
@@ -623,7 +623,6 @@ function playReadyAlarm() {
       document.getElementById("trackerTitle").textContent = t("trackerTitle");
       document.getElementById("stepNew").textContent = t("step1");
       document.getElementById("stepReady").textContent = t("step2");
-      document.getElementById("whatsappReceiptBtn").textContent = t("whatsappReceiptBtn");
       document.getElementById("orderTypeLabel").textContent = t("orderTypeLabel");
       document.getElementById("typeDineInBtn").textContent = t("dineIn");
       document.getElementById("typeTakeAwayBtn").textContent = t("takeAway");
@@ -1041,17 +1040,6 @@ function playReadyAlarm() {
       }
     }
 
-    function sendCustomerWhatsAppReceipt() {
-      if (!lastCustomerToken) return;
-      const o = liveOrdersMap[lastCustomerToken];
-      if (!o) return;
-      const itemsTxt = (o.items || []).map(i => `${i.qty}x ${i.name}${i.flavours?.length ? ` (${i.flavours.join(", ")})` : ""}`).join("\n");
-      const statusTxt = o.status === "PendingPayment" ? "Payment Pending ⏳" : (o.status === "New" ? "Order Received ⏳" : "Order Ready ✅");
-      const pTxt = o.parcelCharge > 0 ? `\nParcel Charge: ₹${o.parcelCharge}` : "";
-      const msg = `*The Gola Junction — Order Receipt* 🍧\nToken: *#${o.token}*\nType: ${o.orderType || "Dine-In"}\nName: ${o.customerName}\n\n*Items:*\n${itemsTxt}${pTxt}\n\nTotal: *₹${o.total}* (${o.paymentMethod || "Cash"})\nStatus: ${statusTxt}`;
-      window.open(`https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(msg)}`, "_blank");
-    }
-
     function updateTracker() {
       if (!lastCustomerToken) return;
       const order = liveOrdersMap[lastCustomerToken];
@@ -1075,11 +1063,16 @@ function playReadyAlarm() {
         badge.textContent = t("statusReceived");
         sNew.className = "py-2 rounded-lg bg-orange-500 text-white";
         sReady.className = "py-2 rounded-lg bg-slate-100 text-slate-400";
-      } else {
+      } else if (order.status === "Ready") {
         badge.className = "inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700";
         badge.textContent = t("statusReady");
         sNew.className = "py-2 rounded-lg bg-emerald-500 text-white";
         sReady.className = "py-2 rounded-lg bg-emerald-600 text-white";
+      } else if (order.status === "Completed") {
+        badge.className = "inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-white";
+        badge.textContent = "📦 Your Order is Delivered";
+        sNew.className = "py-2 rounded-lg bg-emerald-500 text-white";
+        sReady.className = "py-2 rounded-lg bg-slate-800 text-white";
       }
     }
 
@@ -1154,19 +1147,19 @@ function playReadyAlarm() {
       document.getElementById("downloadBillBtn").textContent = "📥 Download Bill (PNG)";
     }
 
-    function openCustomerHistory() {
+   function openCustomerHistory() {
       const list = document.getElementById("customerHistoryList");
       if (!myTokens.length) {
         list.innerHTML = `<p class="text-center text-xs text-slate-500 py-8">No orders found on this phone yet.</p>`;
       } else {
         list.innerHTML = myTokens.map(o => `
-          <div class="border border-orange-100 bg-orange-50/40 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+          <div onclick="reDownloadBill(${o.token})" class="cursor-pointer border border-orange-200 hover:border-orange-400 bg-orange-50/40 hover:bg-orange-50 rounded-xl p-3 flex items-center justify-between gap-2 text-xs transition-all">
             <div class="min-w-0">
               <p class="font-extrabold text-slate-900">#${o.token} • ₹${o.total}</p>
               <p class="text-[10px] text-slate-500">${o.date || ""} ${o.time || ""} • ${o.orderType || "Dine-In"} • ${o.paymentMethod || "Cash"}</p>
               <p class="text-[11px] text-slate-700 truncate">${(o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ")}</p>
             </div>
-            <button onclick="reDownloadBill(${o.token})" class="bg-orange-500 hover:bg-orange-600 text-white font-bold text-[10px] px-3 py-2 rounded-lg shrink-0">📥 Download</button>
+            <span class="bg-orange-500 text-white font-bold text-[10px] px-3 py-2 rounded-lg shrink-0">📄 View Bill</span>
           </div>
         `).join("");
       }
