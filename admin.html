@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Gola Junction — Live Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Firebase SDK (Compoat) -->
+  <!-- Firebase SDK (Compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
@@ -498,6 +498,7 @@
       if (newStatus === "Ready") playBeep();
       await db.collection("orders").doc(String(token)).update({ status: newStatus });
     }
+
     // Exact 1 to 8 Category Order (Strict Keyword Match)
     function getItemSortRank(name) {
       const n = String(name || "").toLowerCase().trim();
@@ -552,6 +553,7 @@
           return String(a.name || "").localeCompare(String(b.name || ""));
         });
     }
+
     function printOrderBill(token) {
       const o = orders.find(x => x.token === token);
       if (!o) return;
@@ -650,20 +652,6 @@
           </div>
 
           <div class="flex flex-col gap-2">
-            ${isNew ? `
-              <button onclick="updateOrderStatus(${o.token}, 'Ready')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-base font-extrabold py-3.5 rounded-xl shadow">
-                ✅ Your Order is Ready
-              </button>
-            ` : `
-              <button onclick="updateOrderStatus(${o.token}, 'Completed')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-base font-extrabold py-3.5 rounded-xl shadow">
-                📦 Your Order is Delivered
-              </button>
-            `}
-          </div>
-        </div>
-      `;
-    }
-    <div class="flex flex-col gap-2">
             <button onclick="printOrderBill(${o.token})" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold py-2.5 rounded-xl shadow">
               🖨️ Print Bill
             </button>
@@ -677,6 +665,9 @@
               </button>
             `}
           </div>
+        </div>
+      `;
+    }
 
     function renderKDS() {
       const board = document.getElementById("kdsBoard");
