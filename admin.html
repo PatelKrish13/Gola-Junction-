@@ -12,10 +12,10 @@
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
     body {
       font-family: 'Poppins', sans-serif;
-      background-color: #f8fafc;
+      background-color: #f1f5f9;
     }
     .glass-header {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(10px);
     }
   </style>
@@ -24,7 +24,7 @@
 
   <!-- Top Header -->
   <header class="sticky top-0 z-40 glass-header border-b border-slate-200 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white font-extrabold text-xl shadow-md">
           🖥️
@@ -37,7 +37,7 @@
 
       <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1 flex-wrap">
         <button id="tabKds" onclick="switchView('kds')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-orange-600 shadow-sm transition-all relative">
-          🖥️ Counter KDS
+          🖥️ Kitchen KDS
           <span id="kdsBadge" class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold shadow">0</span>
         </button>
         <button id="tabCustomers" onclick="switchView('customers')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-orange-600 transition-all">
@@ -50,27 +50,49 @@
     </div>
   </header>
 
-  <!-- COUNTER KDS VIEW -->
-  <main id="kdsView" class="max-w-5xl mx-auto px-4 pt-4">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-      <div>
-        <h2 class="text-lg font-extrabold text-slate-900">Live Token Orders</h2>
-        <p class="text-xs text-slate-500">Verified Cash & UPI orders appear here instantly.</p>
+  <!-- COUNTER KDS VIEW (RUSH-READY 2-COLUMN BOARD) -->
+  <main id="kdsView" class="max-w-7xl mx-auto px-4 pt-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mr-2">Live Token Board</h2>
+        <span id="kdsNewCount" class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">0 Preparing</span>
+        <span id="kdsReadyCount" class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">0 Ready</span>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="kdsTotalCount" class="bg-orange-100 text-orange-700 text-xs font-bold px-3 py-1.5 rounded-full">0 Active Orders</span>
-        <button onclick="playBeep()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="kdsSearch" type="text" oninput="renderKDS()" placeholder="🔍 Search Token # / Name..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400 w-44 sm:w-52" />
+        <button onclick="playBeep()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl">
           🔔 Test Sound
         </button>
       </div>
     </div>
 
-    <div id="kdsOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-
+    <!-- Empty State -->
     <div id="kdsEmpty" class="text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300">
       <div class="text-4xl mb-2">🍧</div>
       <p class="font-bold text-slate-700">No active token orders right now</p>
       <p class="text-xs text-slate-500 mt-1">New verified orders from Counter Panel will ring here automatically.</p>
+    </div>
+
+    <!-- 2-Column Split Board -->
+    <div id="kdsBoard" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+      <!-- Column 1: Preparing / New (Oldest First) -->
+      <section class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-3">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h3 class="text-sm font-extrabold text-amber-900 uppercase tracking-wide">⏳ Preparing (Oldest First)</h3>
+          <span id="colNewBadge" class="bg-amber-500 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">0</span>
+        </div>
+        <div id="kdsNewGrid" class="space-y-3"></div>
+      </section>
+
+      <!-- Column 2: Ready for Pickup -->
+      <section class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-3">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h3 class="text-sm font-extrabold text-emerald-900 uppercase tracking-wide">✅ Ready for Pickup</h3>
+          <span id="colReadyBadge" class="bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">0</span>
+        </div>
+        <div id="kdsReadyGrid" class="space-y-3"></div>
+      </section>
     </div>
   </main>
 
@@ -461,72 +483,120 @@
     function deleteTopping(idx) { toppingsList.splice(idx, 1); saveMenuData(); renderMenuManager(); }
 
     function updateKdsBadge() {
-      const active = orders.filter(o => o.status === "New" || o.status === "Ready").length;
+      const activeNew = orders.filter(o => o.status === "New").length;
+      const activeReady = orders.filter(o => o.status === "Ready").length;
+      const totalActive = activeNew + activeReady;
       const badge = document.getElementById("kdsBadge");
-      if (active > 0) { badge.textContent = active; badge.classList.remove("hidden"); } else badge.classList.add("hidden");
-      document.getElementById("kdsTotalCount").textContent = `${active} Active Orders`;
+      if (totalActive > 0) { badge.textContent = totalActive; badge.classList.remove("hidden"); } else badge.classList.add("hidden");
+      document.getElementById("kdsNewCount").textContent = `${activeNew} Preparing`;
+      document.getElementById("kdsReadyCount").textContent = `${activeReady} Ready`;
+      document.getElementById("colNewBadge").textContent = activeNew;
+      document.getElementById("colReadyBadge").textContent = activeReady;
     }
 
+    // Single-Tab Fast WhatsApp (Reuses "tgj_wa" tab)
     function sendWhatsAppReady(token) {
-  const o = orders.find(x => x.token === token);
-  if (!o) return;
-  const msg = `Hello ${o.customerName}! Your Token #${o.token} (${o.orderType || "Dine-In"}, ₹${o.total}) is ready. Krupaya The Gola Junction counter par thi lai lo. 🍧`;
-  // Uses fixed tab name "tgj_wa" so it reuses the SAME tab instead of opening 20 new tabs
-  window.open(`https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(msg)}`, "tgj_wa");
-}
+      const o = orders.find(x => x.token === token);
+      if (!o) return;
+      const msg = `Hello ${o.customerName}! Tamaru Token #${o.token} (${o.orderType || "Dine-In"}, ₹${o.total}) ready che. Krupaya The Gola Junction counter par thi lai lo. 🍧`;
+      window.open(`https://wa.me/91${o.customerPhone}?text=${encodeURIComponent(msg)}`, "tgj_wa");
+    }
 
-async function updateOrderStatus(token, newStatus) {
-  if (newStatus === "Ready") {
-    playBeep();
-    await db.collection("orders").doc(String(token)).update({ status: newStatus });
-    // Automatically open WhatsApp in the single reused tab right after marking Ready
-    sendWhatsAppReady(token);
-  } else {
-    await db.collection("orders").doc(String(token)).update({ status: newStatus });
-  }
-}
-    function renderKDS() {
-      const grid = document.getElementById("kdsOrdersGrid"), empty = document.getElementById("kdsEmpty");
-      const activeOrders = orders.filter(o => o.status === "New" || o.status === "Ready");
+    async function updateOrderStatus(token, newStatus) {
+      if (newStatus === "Ready") {
+        playBeep();
+        await db.collection("orders").doc(String(token)).update({ status: newStatus });
+        sendWhatsAppReady(token);
+      } else {
+        await db.collection("orders").doc(String(token)).update({ status: newStatus });
+      }
+    }
 
-      if (activeOrders.length === 0) { grid.innerHTML = ""; empty.classList.remove("hidden"); updateKdsBadge(); return; }
-      empty.classList.add("hidden");
-      grid.innerHTML = activeOrders.map(o => `
-        <div class="bg-white rounded-2xl border-2 p-4 shadow-sm ${o.status === "New" ? "border-amber-400" : "border-emerald-500"}">
-          <div class="flex items-start justify-between border-b border-slate-100 pb-2.5 mb-2.5">
+    function buildOrderCard(o) {
+      const isParcel = o.orderType === "Take Away";
+      const isNew = o.status === "New";
+      return `
+        <div class="bg-white rounded-2xl border-2 p-4 shadow-sm ${isParcel ? "border-purple-500" : (isNew ? "border-amber-400" : "border-emerald-500")}">
+          <div class="flex items-start justify-between border-b border-slate-100 pb-2.5 mb-2.5 gap-2">
             <div>
-              <p class="text-[10px] font-bold uppercase text-slate-400">Token</p>
-              <p class="text-2xl font-extrabold text-slate-900 leading-none">#${o.token}</p>
-              <p class="text-xs font-semibold text-slate-700 mt-1">${o.customerName}</p>
-              <p class="text-[11px] font-medium text-slate-500">📞 ${o.customerPhone} • ${o.time}</p>
+              <div class="flex items-center gap-2">
+                <span class="text-3xl font-extrabold text-slate-900 leading-none">#${o.token}</span>
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${isParcel ? "bg-purple-600 text-white" : "bg-orange-100 text-orange-800"}">
+                  ${isParcel ? "🥡 PARCEL" : "🍽️ DINE-IN"}
+                </span>
+              </div>
+              <p class="text-sm font-bold text-slate-800 mt-1.5">${o.customerName}</p>
+              <p class="text-[11px] font-medium text-slate-500">🕒 ${o.time} • 📞 ${o.customerPhone}</p>
             </div>
-            <div class="text-right space-y-1">
-              <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold ${o.status === "New" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}">${o.status === "New" ? "Order Received" : "Order Ready"}</span>
-              <br />
-              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold ${o.orderType === "Take Away" ? "bg-purple-100 text-purple-700" : "bg-orange-50 text-orange-700"}">${o.orderType === "Take Away" ? "🥡 PARCEL" : "🍽️ Dine-In"}</span>
-              <br />
-              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${o.paymentMethod === "UPI" ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-700"}">${o.paymentMethod === "UPI" ? "📱 UPI" : "💵 Cash"} • ₹${o.total}</span>
+            <div class="text-right shrink-0">
+              <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-extrabold ${o.paymentMethod === "UPI" ? "bg-blue-100 text-blue-800" : "bg-slate-100 text-slate-800"}">
+                ${o.paymentMethod === "UPI" ? "📱 UPI" : "💵 Cash"} • ₹${o.total}
+              </span>
             </div>
           </div>
-          <div class="space-y-1.5 mb-3">
+
+          <div class="bg-slate-50 rounded-xl p-2.5 mb-3 space-y-2 border border-slate-100">
             ${(o.items || []).map(i => `
-              <div class="text-xs">
-                <p class="font-bold text-slate-800">${i.qty}× ${i.name}</p>
-                ${i.flavours?.length ? `<p class="text-[11px] text-slate-600">Flavours: ${i.flavours.join(", ")}</p>` : ""}
-                ${i.toppings?.length ? `<p class="text-[11px] text-slate-500">+ ${i.toppings.join(", ")}</p>` : ""}
+              <div class="border-b border-slate-200/70 last:border-0 pb-1.5 last:pb-0">
+                <p class="text-sm font-extrabold text-slate-900"><span class="text-orange-600">${i.qty}×</span> ${i.name}</p>
+                ${i.flavours?.length ? `<p class="text-xs font-semibold text-slate-700 mt-0.5">🍧 ${i.flavours.join(", ")}</p>` : ""}
+                ${i.toppings?.length ? `<p class="text-xs font-semibold text-amber-700 mt-0.5">🥜 + ${i.toppings.join(", ")}</p>` : ""}
               </div>
             `).join("")}
-            ${o.parcelCharge > 0 ? `<p class="text-[11px] font-bold text-purple-700">+ ₹${o.parcelCharge} Parcel Charge</p>` : ""}
           </div>
+
           <div class="flex flex-col gap-2">
-            ${o.status === "New" ? `<button onclick="updateOrderStatus(${o.token}, 'Ready')" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl">✅ Mark Order Ready</button>` : ""}
-            ${o.status === "Ready" ? `
-              <button onclick="sendWhatsAppReady(${o.token})" class="w-full bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2 rounded-xl">📲 Send WhatsApp Ready Msg</button>
-              <button onclick="updateOrderStatus(${o.token}, 'Completed')" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-2 rounded-xl">Complete & Clear</button>
-            ` : ""}
+            ${isNew ? `
+              <button onclick="updateOrderStatus(${o.token}, 'Ready')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold py-3 rounded-xl shadow">
+                ✅ Mark Order Ready
+              </button>
+            ` : `
+              <button onclick="sendWhatsAppReady(${o.token})" class="w-full bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2.5 rounded-xl">
+                📲 Send WhatsApp Ready Msg
+              </button>
+              <button onclick="updateOrderStatus(${o.token}, 'Completed')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold py-2.5 rounded-xl">
+                ✓ Handed Over & Clear
+              </button>
+            `}
           </div>
         </div>
-      `).join("");
+      `;
+    }
+
+    function renderKDS() {
+      const board = document.getElementById("kdsBoard");
+      const empty = document.getElementById("kdsEmpty");
+      const q = (document.getElementById("kdsSearch").value || "").trim().toLowerCase();
+
+      const matchQuery = o => !q || String(o.token).includes(q) || String(o.customerName || "").toLowerCase().includes(q);
+
+      // Oldest orders first for Preparing so nothing gets delayed during rush
+      const newOrders = orders
+        .filter(o => o.status === "New" && matchQuery(o))
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      const readyOrders = orders
+        .filter(o => o.status === "Ready" && matchQuery(o))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (orders.filter(o => o.status === "New" || o.status === "Ready").length === 0) {
+        board.classList.add("hidden");
+        empty.classList.remove("hidden");
+        updateKdsBadge();
+        return;
+      }
+
+      empty.classList.add("hidden");
+      board.classList.remove("hidden");
+
+      document.getElementById("kdsNewGrid").innerHTML = newOrders.length
+        ? newOrders.map(buildOrderCard).join("")
+        : `<p class="text-center text-xs font-semibold text-amber-800/70 py-6">No orders preparing</p>`;
+
+      document.getElementById("kdsReadyGrid").innerHTML = readyOrders.length
+        ? readyOrders.map(buildOrderCard).join("")
+        : `<p class="text-center text-xs font-semibold text-emerald-800/70 py-6">No orders ready yet</p>`;
+
       updateKdsBadge();
     }
 
