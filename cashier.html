@@ -38,7 +38,7 @@
     <div class="bg-white rounded-2xl border border-orange-100 p-4 mb-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
       <div>
         <h2 class="text-base font-extrabold text-slate-900">Orders Waiting for Payment</h2>
-        <p class="text-xs text-slate-500">Tick <b>Payment Received</b> to send order to Kitchen Admin Panel.</p>
+        <p class="text-xs text-slate-500">Discount (%) aapo, Change calculate karo & <b>Payment Received</b> tick karo.</p>
       </div>
       <div class="flex gap-3 text-xs font-bold text-slate-600">
         <span>💵 Cash: <b id="todayCash" class="text-emerald-600">₹0</b></span>
@@ -57,25 +57,46 @@
 
   <!-- NEW ORDER POP-UP MODAL -->
   <div id="cashPopupModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border-4 border-emerald-500 text-center">
-      <div id="popupIcon" class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mb-2 animate-bounce">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border-4 border-emerald-500 text-center max-h-[92vh] overflow-y-auto">
+      <div id="popupIcon" class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mb-1.5 animate-bounce">
         💵
       </div>
       <p id="popupSubtitle" class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">New Order Payment!</p>
-      <h3 id="popupToken" class="text-4xl font-extrabold text-slate-900 mt-0.5">#1</h3>
-      <p id="popupCustomer" class="text-sm font-bold text-slate-700 mt-1"></p>
+      <h3 id="popupToken" class="text-3xl font-extrabold text-slate-900 mt-0.5">#1</h3>
+      <p id="popupCustomer" class="text-sm font-bold text-slate-700 mt-0.5"></p>
       <p id="popupType" class="text-xs font-semibold text-purple-700"></p>
 
-      <div id="popupItems" class="bg-orange-50 rounded-2xl p-3 my-3 text-left text-xs text-slate-700 space-y-1 max-h-40 overflow-y-auto border border-orange-200"></div>
+      <div id="popupItems" class="bg-orange-50 rounded-2xl p-3 my-2.5 text-left text-xs text-slate-700 space-y-1 max-h-32 overflow-y-auto border border-orange-200"></div>
 
       <p id="popupParcel" class="hidden text-xs font-bold text-purple-700 mb-1"></p>
-      <p class="text-xs font-bold text-slate-500">Verify Amount:</p>
-      <p id="popupTotal" class="text-3xl font-extrabold text-orange-600 mb-4">₹0</p>
 
-      <button onclick="approveFromPopup()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-xl shadow-lg text-sm mb-2">
+      <!-- Popup Discount & Change Calculator -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left space-y-2 mb-3">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <label class="font-bold text-slate-600">Discount (%):</label>
+          <input id="popupDiscountInput" type="number" min="0" max="100" value="0" oninput="updatePopupCalc()" class="w-20 border border-orange-300 rounded-lg px-2 py-1 text-right font-extrabold text-orange-600 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400" />
+        </div>
+        <div id="popupDiscountInfo" class="hidden flex justify-between text-[11px] font-bold text-emerald-600">
+          <span>Discount Saved:</span>
+          <span id="popupDiscountAmt">-₹0</span>
+        </div>
+        <div class="flex justify-between items-center border-t border-slate-200 pt-1.5">
+          <span class="text-xs font-bold text-slate-600">Final Payable:</span>
+          <span id="popupTotal" class="text-2xl font-extrabold text-orange-600">₹0</span>
+        </div>
+        <div id="popupChangeBox" class="border-t border-slate-200 pt-2 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <label class="font-bold text-slate-600">Cash Given (₹):</label>
+            <input id="popupCashGiven" type="number" placeholder="e.g. 1000" oninput="updatePopupCalc()" class="w-24 border border-emerald-300 rounded-lg px-2 py-1 text-right font-extrabold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          </div>
+          <div id="popupChangeResult" class="text-xs font-extrabold text-right text-slate-500">Return Change: ₹0</div>
+        </div>
+      </div>
+
+      <button onclick="approveFromPopup()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl shadow-lg text-sm mb-2">
         ✅ Payment Received • Send to Kitchen
       </button>
-      <button onclick="closePopup()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">
+      <button onclick="closePopup()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs">
         Hold in Queue (Check Later)
       </button>
     </div>
@@ -94,7 +115,7 @@
     const db = firebase.firestore();
 
     let allOrders = [];
-    let activePopupToken = null;
+    let activePopupOrder = null;
     let seenTokens = new Set();
     let firstLoad = true;
 
@@ -135,8 +156,15 @@
       document.getElementById("todayUpi").textContent = `₹${upiSum}`;
     }
 
+    function calcFinal(origTotal, discountPercent) {
+      const d = Math.max(0, Math.min(100, Number(discountPercent) || 0));
+      const discAmt = Math.round((origTotal * d) / 100);
+      const finalAmt = Math.max(0, origTotal - discAmt);
+      return { d, discAmt, finalAmt };
+    }
+
     function openCashPopup(o) {
-      activePopupToken = o.token;
+      activePopupOrder = o;
       const isUpi = o.paymentMethod === "UPI";
       document.getElementById("popupIcon").textContent = isUpi ? "📱" : "💵";
       document.getElementById("popupSubtitle").textContent = isUpi ? "New UPI Online Order!" : "New Cash Order!";
@@ -153,26 +181,103 @@
       } else {
         pEl.classList.add("hidden");
       }
-      document.getElementById("popupTotal").textContent = `₹${o.total}`;
+
+      document.getElementById("popupDiscountInput").value = 0;
+      document.getElementById("popupCashGiven").value = "";
+      document.getElementById("popupChangeBox").classList.toggle("hidden", isUpi);
+      updatePopupCalc();
       document.getElementById("cashPopupModal").classList.remove("hidden");
     }
 
+    function updatePopupCalc() {
+      if (!activePopupOrder) return;
+      const orig = Number(activePopupOrder.originalTotal || activePopupOrder.total || 0);
+      const discInput = document.getElementById("popupDiscountInput").value;
+      const { discAmt, finalAmt } = calcFinal(orig, discInput);
+
+      const discInfo = document.getElementById("popupDiscountInfo");
+      if (discAmt > 0) {
+        discInfo.classList.remove("hidden");
+        document.getElementById("popupDiscountAmt").textContent = `-₹${discAmt}`;
+      } else {
+        discInfo.classList.add("hidden");
+      }
+      document.getElementById("popupTotal").textContent = `₹${finalAmt}`;
+
+      const given = Number(document.getElementById("popupCashGiven").value);
+      const resEl = document.getElementById("popupChangeResult");
+      if (!document.getElementById("popupCashGiven").value) {
+        resEl.textContent = "Return Change: ₹0";
+        resEl.className = "text-xs font-extrabold text-right text-slate-500";
+      } else if (given >= finalAmt) {
+        resEl.textContent = `Return Change: ₹${given - finalAmt}`;
+        resEl.className = "text-sm font-extrabold text-right text-emerald-700";
+      } else {
+        resEl.textContent = `Short by: ₹${finalAmt - given}`;
+        resEl.className = "text-xs font-extrabold text-right text-red-600";
+      }
+    }
+
     function closePopup() {
-      activePopupToken = null;
+      activePopupOrder = null;
       document.getElementById("cashPopupModal").classList.add("hidden");
     }
 
     async function approveFromPopup() {
-      if (!activePopupToken) return;
-      const t = activePopupToken;
+      if (!activePopupOrder) return;
+      const o = activePopupOrder;
+      const discPercent = Number(document.getElementById("popupDiscountInput").value) || 0;
       closePopup();
-      await approveCash(t);
+      await approveCash(o.token, discPercent);
     }
 
-    async function approveCash(token) {
+    function updateCardCalc(token, origTotal) {
+      const discVal = document.getElementById(`disc_${token}`).value;
+      const { discAmt, finalAmt } = calcFinal(origTotal, discVal);
+
+      document.getElementById(`final_${token}`).textContent = `₹${finalAmt}`;
+      const dLine = document.getElementById(`discAmt_${token}`);
+      if (discAmt > 0) {
+        dLine.textContent = `Discount: -₹${discAmt}`;
+        dLine.classList.remove("hidden");
+      } else {
+        dLine.classList.add("hidden");
+      }
+
+      const givenEl = document.getElementById(`given_${token}`);
+      const changeEl = document.getElementById(`change_${token}`);
+      if (givenEl && changeEl) {
+        if (!givenEl.value) {
+          changeEl.textContent = "Return Change: ₹0";
+          changeEl.className = "text-[11px] font-bold text-right text-slate-500";
+        } else {
+          const given = Number(givenEl.value);
+          if (given >= finalAmt) {
+            changeEl.textContent = `Return Change: ₹${given - finalAmt}`;
+            changeEl.className = "text-xs font-extrabold text-right text-emerald-700";
+          } else {
+            changeEl.textContent = `Short by: ₹${finalAmt - given}`;
+            changeEl.className = "text-[11px] font-extrabold text-right text-red-600";
+          }
+        }
+      }
+    }
+
+    async function approveCash(token, forcedDiscPercent = null) {
+      const order = allOrders.find(o => o.token === token);
+      if (!order) return;
+      const orig = Number(order.originalTotal || order.total || 0);
+      const discInputEl = document.getElementById(`disc_${token}`);
+      const discPercent = forcedDiscPercent !== null ? forcedDiscPercent : (discInputEl ? Number(discInputEl.value) || 0 : 0);
+      const { d, discAmt, finalAmt } = calcFinal(orig, discPercent);
+
       await db.collection("orders").doc(String(token)).update({
         status: "New",
-        paymentStatus: "Paid"
+        paymentStatus: "Paid",
+        originalTotal: orig,
+        discountPercent: d,
+        discountAmount: discAmt,
+        total: finalAmt
       });
     }
 
@@ -194,6 +299,7 @@
       empty.classList.add("hidden");
       grid.innerHTML = pending.map(o => {
         const isUpi = o.paymentMethod === "UPI";
+        const orig = Number(o.originalTotal || o.total || 0);
         return `
         <div class="bg-white rounded-2xl border-2 ${isUpi ? "border-blue-400" : "border-amber-400"} p-4 shadow-sm">
           <div class="flex items-start justify-between border-b border-slate-100 pb-2.5 mb-2.5">
@@ -205,13 +311,32 @@
             </div>
             <div class="text-right">
               <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-extrabold ${isUpi ? "bg-blue-100 text-blue-800" : "bg-amber-100 text-amber-800"}">${isUpi ? "📱 UPI Online" : "⏳ Pay Cash"}</span>
-              <p class="text-xl font-extrabold text-orange-600 mt-1">₹${o.total}</p>
+              <p id="final_${o.token}" class="text-xl font-extrabold text-orange-600 mt-1">₹${orig}</p>
             </div>
           </div>
           <div class="space-y-1 mb-3 text-xs text-slate-700">
             ${(o.items || []).map(i => `<div><b>${i.qty}× ${i.name}</b>${i.flavours?.length ? ` (${i.flavours.join(", ")})` : ""}</div>`).join("")}
             ${o.parcelCharge > 0 ? `<p class="text-[11px] font-bold text-purple-700 pt-1">+ ₹${o.parcelCharge} Parcel Charge</p>` : ""}
           </div>
+
+          <!-- Discount & Auto Change Box -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 mb-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <label class="font-bold text-slate-600">Discount (%):</label>
+              <input id="disc_${o.token}" type="number" min="0" max="100" value="0" oninput="updateCardCalc(${o.token}, ${orig})" class="w-16 border border-orange-300 rounded-lg px-2 py-1 text-right font-extrabold text-orange-600 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400" />
+            </div>
+            <p id="discAmt_${o.token}" class="hidden text-[11px] font-bold text-emerald-600 text-right"></p>
+            ${!isUpi ? `
+            <div class="border-t border-slate-200 pt-2 space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label class="font-bold text-slate-600">Cash Given (₹):</label>
+                <input id="given_${o.token}" type="number" placeholder="e.g. 1000" oninput="updateCardCalc(${o.token}, ${orig})" class="w-24 border border-emerald-300 rounded-lg px-2 py-1 text-right font-extrabold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              </div>
+              <p id="change_${o.token}" class="text-[11px] font-bold text-right text-slate-500">Return Change: ₹0</p>
+            </div>
+            ` : ""}
+          </div>
+
           <div class="flex flex-col gap-2">
             <button onclick="approveCash(${o.token})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2.5 rounded-xl shadow">
               ✅ ${isUpi ? "UPI Received" : "Cash Received"} & Send to Kitchen
