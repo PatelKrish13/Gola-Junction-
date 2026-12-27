@@ -231,8 +231,8 @@
   </div>
 
   <!-- Compulsory Bill Download Popup -->
-  <div id="downloadBillModal" class="hidden fixed inset-0 bg-black/75 z-[60] flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl text-center">
+  <div id="downloadBillModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border-2 border-orange-300 text-center max-h-[90vh] overflow-y-auto my-auto">
       <div id="billPopupEmoji" class="text-4xl mb-1.5">💵</div>
       <h3 id="billPopupTitle" class="text-lg font-extrabold text-amber-600">Payment Pending!</h3>
       <p id="billPopupMsg" class="text-xs font-bold text-amber-600 mt-1 mb-3">Please complete payment at the counter to confirm your order.</p>
@@ -1123,6 +1123,7 @@ function playReadyAlarm() {
         : `Payment: ${payMethod} (Pending ⏳)`;
       document.getElementById("closeBillModalBtn").classList.toggle("hidden", isCompulsory);
       document.getElementById("downloadBillModal").classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
     }
 
     async function downloadBillImage() {
@@ -1144,6 +1145,7 @@ function playReadyAlarm() {
 
     function closeBillModal() {
       document.getElementById("downloadBillModal").classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
       document.getElementById("downloadBillBtn").textContent = "📥 Download Bill (PNG)";
     }
 
