@@ -517,11 +517,11 @@
       const isNew = o.status === "New";
       return `
         <div class="bg-white rounded-2xl border-2 p-4 shadow-sm ${isParcel ? "border-purple-500" : (isNew ? "border-amber-400" : "border-emerald-500")}">
-          <div class="flex items-start justify-between border-b border-slate-100 pb-2.5 mb-2.5 gap-2">
+          <div class="flex items-start justify-between border-b border-slate-100 pb-2.5 mb-3 gap-2">
             <div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-3xl font-extrabold text-slate-900 leading-none">#${o.token}</span>
-                <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${isParcel ? "bg-purple-600 text-white" : "bg-orange-100 text-orange-800"}">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${isParcel ? "bg-purple-600 text-white" : "bg-orange-100 text-orange-800"}">
                   ${isParcel ? "🥡 PARCEL" : "🍽️ DINE-IN"}
                 </span>
               </div>
@@ -535,26 +535,26 @@
             </div>
           </div>
 
-          <div class="bg-slate-50 rounded-xl p-2.5 mb-3 space-y-2 border border-slate-100">
+          <div class="bg-slate-50 rounded-xl p-3 mb-3 space-y-3 border border-slate-200">
             ${(o.items || []).map(i => `
-              <div class="border-b border-slate-200/70 last:border-0 pb-1.5 last:pb-0">
-                <p class="text-sm font-extrabold text-slate-900"><span class="text-orange-600">${i.qty}×</span> ${i.name}</p>
-                ${i.flavours?.length ? `<p class="text-xs font-semibold text-slate-700 mt-0.5">🍧 ${i.flavours.join(", ")}</p>` : ""}
-                ${i.toppings?.length ? `<p class="text-xs font-semibold text-amber-700 mt-0.5">🥜 + ${i.toppings.join(", ")}</p>` : ""}
+              <div class="border-b border-slate-200 last:border-0 pb-2.5 last:pb-0">
+                <p class="text-3xl font-extrabold text-slate-900 leading-tight"><span class="text-orange-600">${i.qty}×</span> ${i.name}</p>
+                ${i.flavours?.length ? `<p class="text-2xl font-bold text-slate-700 mt-1 leading-snug">🍧 ${i.flavours.join(", ")}</p>` : ""}
+                ${i.toppings?.length ? `<p class="text-xl font-bold text-amber-700 mt-1 leading-snug">🥜 + ${i.toppings.join(", ")}</p>` : ""}
               </div>
             `).join("")}
           </div>
 
           <div class="flex flex-col gap-2">
             ${isNew ? `
-              <button onclick="updateOrderStatus(${o.token}, 'Ready')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold py-3 rounded-xl shadow">
+              <button onclick="updateOrderStatus(${o.token}, 'Ready')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-base font-extrabold py-3.5 rounded-xl shadow">
                 ✅ Mark Order Ready
               </button>
             ` : `
-              <button onclick="sendWhatsAppReady(${o.token})" class="w-full bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2.5 rounded-xl">
+              <button onclick="sendWhatsAppReady(${o.token})" class="w-full bg-green-600 hover:bg-green-700 text-white text-sm font-bold py-2.5 rounded-xl">
                 📲 Send WhatsApp Ready Msg
               </button>
-              <button onclick="updateOrderStatus(${o.token}, 'Completed')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold py-2.5 rounded-xl">
+              <button onclick="updateOrderStatus(${o.token}, 'Completed')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold py-2.5 rounded-xl">
                 ✓ Handed Over & Clear
               </button>
             `}
