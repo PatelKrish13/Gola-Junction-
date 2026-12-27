@@ -512,19 +512,51 @@
       return 99;
     }
 
-    function sortOrderItems(items) {
-      return [...(items || [])].sort((a, b) => {
-        const rankA = getItemSortRank(a.name);
-        const rankB = getItemSortRank(b.name);
-        if (rankA !== rankB) return rankA - rankB;
-        return String(a.name || "").localeCompare(String(b.name || ""));
+    // Group same items together + merge same flavour combos with x1, x2 counts line by line
+    function groupAndSortOrderItems(items) {
+      const map = new Map();
+
+      (items || []).forEach(item => {
+        const key = String(item.name || "").trim().toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            name: item.name,
+            qty: 0,
+            variantMap: new Map()
+          });
+        }
+        const entry = map.get(key);
+        const qty = Number(item.qty) || 1;
+        entry.qty += qty;
+
+        const flavoursStr = (item.flavours && item.flavours.length) ? item.flavours.join(", ") : "";
+        const toppingsStr = (item.toppings && item.toppings.length) ? ` + ${item.toppings.join(", ")}` : "";
+        const label = `${flavoursStr}${toppingsStr}`.trim();
+
+        if (label) {
+          const prevQty = entry.variantMap.get(label) || 0;
+          entry.variantMap.set(label, prevQty + qty);
+        }
       });
+
+      return Array.from(map.values())
+        .map(entry => ({
+          name: entry.name,
+          qty: entry.qty,
+          variants: Array.from(entry.variantMap.entries()).map(([label, count]) => ({ label, count }))
+        }))
+        .sort((a, b) => {
+          const rankA = getItemSortRank(a.name);
+          const rankB = getItemSortRank(b.name);
+          if (rankA !== rankB) return rankA - rankB;
+          return String(a.name || "").localeCompare(String(b.name || ""));
+        });
     }
 
     function buildOrderCard(o) {
       const isParcel = o.orderType === "Take Away";
       const isNew = o.status === "New";
-      const sortedItems = sortOrderItems(o.items);
+      const groupedItems = groupAndSortOrderItems(o.items);
 
       return `
         <div class="bg-white rounded-2xl border-2 p-4 shadow-sm ${isParcel ? "border-purple-500" : (isNew ? "border-amber-400" : "border-emerald-500")}">
@@ -547,11 +579,20 @@
           </div>
 
           <div class="bg-slate-50 rounded-xl p-3 mb-3 space-y-3 border border-slate-200">
-            ${sortedItems.map(i => `
+            ${groupedItems.map(i => `
               <div class="border-b border-slate-200 last:border-0 pb-2.5 last:pb-0">
-                <p class="text-3xl font-extrabold text-slate-900 leading-tight"><span class="text-orange-600">${i.qty}×</span> ${i.name}</p>
-                ${i.flavours?.length ? `<p class="text-2xl font-bold text-slate-700 mt-1 leading-snug">🍧 ${i.flavours.join(", ")}</p>` : ""}
-                ${i.toppings?.length ? `<p class="text-xl font-bold text-amber-700 mt-1 leading-snug">🥜 + ${i.toppings.join(", ")}</p>` : ""}
+                <p class="text-3xl font-extrabold text-slate-900 leading-tight">
+                  <span class="text-orange-600">${i.qty}×</span> ${i.name}
+                </p>
+                ${i.variants.length ? `
+                  <div class="mt-1.5 space-y-1">
+                    ${i.variants.map(v => `
+                      <p class="text-2xl font-bold text-slate-700 leading-snug">
+                        🍧 ${v.label} <span class="text-orange-600 font-extrabold">x${v.count}</span>
+                      </p>
+                    `).join("")}
+                  </div>
+                ` : ""}
               </div>
             `).join("")}
           </div>
@@ -570,6 +611,7 @@
         </div>
       `;
     }
+    
 
     function renderKDS() {
       const board = document.getElementById("kdsBoard");
