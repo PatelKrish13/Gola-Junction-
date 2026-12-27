@@ -571,6 +571,25 @@
     let cart = [], lastCustomerToken = null, currentBillOrder = null, liveOrdersMap = {};
     let currentLang = localStorage.getItem(STORAGE_KEY_LANG) || "en";
     let myTokens = [];
+    let alertedReadyTokens = new Set();
+
+function playReadyAlarm() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 350, 700].forEach(delay => {
+      setTimeout(() => {
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = 1046; // Loud sharp bell tone
+        gain.gain.value = 0.35;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => osc.stop(), 220);
+      }, delay);
+    });
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 400]);
+  } catch (e) {}
+}
     try { myTokens = JSON.parse(localStorage.getItem(STORAGE_KEY_MY_TOKENS)) || []; } catch (e) {}
 
     function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || i18n.en[key]; }
