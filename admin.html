@@ -498,24 +498,18 @@
       if (newStatus === "Ready") playBeep();
       await db.collection("orders").doc(String(token)).update({ status: newStatus });
     }
-    // Exact Category Order List for Kitchen Display
-    const KDS_ITEM_ORDER = [
-      "special dish gola",
-      "rajwadi dish gola",
-      "malai dish gola",
-      "dish gola",
-      "malai stick gola",
-      "stick gola",
-      "slush",
-      "kathiyawadi dudhiyu"
-    ];
-
+    // Exact 1 to 8 Category Order (Strict Keyword Match)
     function getItemSortRank(name) {
-      const lower = String(name || "").toLowerCase().trim();
-      for (let idx = 0; idx < KDS_ITEM_ORDER.length; idx++) {
-        if (lower.includes(KDS_ITEM_ORDER[idx])) return idx;
-      }
-      return 999; // Any new custom item will go at the bottom
+      const n = String(name || "").toLowerCase().trim();
+      if (n.includes("special")) return 1;            // 1. Special Dish Gola
+      if (n.includes("rajwadi")) return 2;            // 2. Rajwadi Dish Gola
+      if (n.includes("malai") && n.includes("dish")) return 3; // 3. Malai Dish Gola
+      if (n.includes("dish")) return 4;               // 4. Dish Gola
+      if (n.includes("malai") && (n.includes("stick") || n.includes("chuski"))) return 5; // 5. Malai stick gola
+      if (n.includes("stick") || n.includes("chuski")) return 6; // 6. Stick gola
+      if (n.includes("slush")) return 7;              // 7. Slush
+      if (n.includes("dudhiyu") || n.includes("kathiyawadi")) return 8; // 8. Kathiyawadi Dudhiyu
+      return 99;
     }
 
     function sortOrderItems(items) {
@@ -530,6 +524,8 @@
     function buildOrderCard(o) {
       const isParcel = o.orderType === "Take Away";
       const isNew = o.status === "New";
+      const sortedItems = sortOrderItems(o.items);
+
       return `
         <div class="bg-white rounded-2xl border-2 p-4 shadow-sm ${isParcel ? "border-purple-500" : (isNew ? "border-amber-400" : "border-emerald-500")}">
           <div class="flex items-start justify-between border-b border-slate-100 pb-2.5 mb-3 gap-2">
@@ -551,7 +547,7 @@
           </div>
 
           <div class="bg-slate-50 rounded-xl p-3 mb-3 space-y-3 border border-slate-200">
-            ${(o.items || []).map(i => `
+            ${sortedItems.map(i => `
               <div class="border-b border-slate-200 last:border-0 pb-2.5 last:pb-0">
                 <p class="text-3xl font-extrabold text-slate-900 leading-tight"><span class="text-orange-600">${i.qty}×</span> ${i.name}</p>
                 ${i.flavours?.length ? `<p class="text-2xl font-bold text-slate-700 mt-1 leading-snug">🍧 ${i.flavours.join(", ")}</p>` : ""}
