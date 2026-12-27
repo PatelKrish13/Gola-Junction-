@@ -27,9 +27,72 @@
     }
     .animate-pulse-slow { animation: pulse-ring 2s infinite; }
     #upiQrBox img, #upiQrBox canvas { margin: 0 auto; }
+    /* Splash Intro Animation */
+    #introSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 50%, #fed7aa 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.7s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease;
+    }
+    #introSplash.hide-splash {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    @keyframes spinDish {
+      0% { transform: rotate(0deg) scale(0.5); opacity: 0; }
+      25% { opacity: 1; transform: rotate(90deg) scale(1.05); }
+      85% { transform: rotate(360deg) scale(1); opacity: 1; }
+      100% { transform: rotate(380deg) scale(1.1); opacity: 1; }
+    }
+    @keyframes bounceGola {
+      0% { transform: translateY(-60px) scale(0.6); opacity: 0; }
+      40% { transform: translateY(0px) scale(1.15); opacity: 1; }
+      60% { transform: translateY(-12px) scale(0.95); }
+      80% { transform: translateY(0px) scale(1.05); }
+      100% { transform: translateY(0px) scale(1); opacity: 1; }
+    }
+    .dish-spin {
+      animation: spinDish 2.2s ease-out forwards;
+    }
+    .gola-pop {
+      animation: bounceGola 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    /* Menu Sliding Animation */
+    @keyframes slideUpMenu {
+      from { transform: translateY(45px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .menu-slide-in {
+      animation: slideUpMenu 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
   </style>
 </head>
 <body class="text-slate-800 pb-24">
+
+  <!-- INTRO ANIMATION SPLASH -->
+  <div id="introSplash" onclick="hideIntroSplash()">
+    <div class="relative flex items-center justify-center w-44 h-44 mb-4">
+      <!-- Spinning Dish Ring -->
+      <div class="dish-spin absolute inset-0 rounded-full border-8 border-dashed border-orange-500 bg-white shadow-2xl flex items-center justify-center">
+        <div class="w-28 h-28 rounded-full border-4 border-amber-300 bg-gradient-to-br from-orange-100 to-rose-100 flex items-center justify-center">
+          <span class="text-5xl">🍽️</span>
+        </div>
+      </div>
+      <!-- Bouncing Gola on Top -->
+      <div class="gola-pop relative z-10 text-7xl drop-shadow-xl">
+        🍧
+      </div>
+    </div>
+    <h1 class="text-2xl font-extrabold text-orange-700 tracking-wide">The Gola Junction</h1>
+    <p class="text-xs font-bold text-orange-500 mt-1 animate-pulse">Loading Fresh Menu...</p>
+    <p class="text-[10px] text-slate-500 mt-6">Tap anywhere to skip</p>
+  </div>
 
   <!-- Top Header -->
   <header class="sticky top-0 z-40 glass-header border-b border-orange-200 shadow-sm">
@@ -98,11 +161,8 @@
         <div id="stepReady" class="py-2 rounded-lg bg-slate-100 text-slate-400">2. Order Ready</div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="reDownloadBill(lastCustomerToken)" class="bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold py-2.5 rounded-xl shadow-sm">
-          📥 Download Bill
-        </button>
-       <button onclick="reDownloadBill(lastCustomerToken)" class="w-full bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold py-2.5 rounded-xl shadow-sm">
+      <div class="mt-1">
+        <button onclick="reDownloadBill(lastCustomerToken)" class="w-full bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold py-2.5 rounded-xl shadow-sm">
           📥 View & Download Bill
         </button>
       </div>
@@ -573,23 +633,24 @@
     let myTokens = [];
     let alertedReadyTokens = new Set();
 
-function playReadyAlarm() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    [0, 350, 700].forEach(delay => {
-      setTimeout(() => {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.value = 1046; // Loud sharp bell tone
-        gain.gain.value = 0.35;
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => osc.stop(), 220);
-      }, delay);
-    });
-    if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 400]);
-  } catch (e) {}
-}
+    function playReadyAlarm() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 350, 700].forEach(delay => {
+          setTimeout(() => {
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.value = 1046; // Loud sharp bell tone
+            gain.gain.value = 0.35;
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start();
+            setTimeout(() => osc.stop(), 220);
+          }, delay);
+        });
+        if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 400]);
+      } catch (e) {}
+    }
+
     try { myTokens = JSON.parse(localStorage.getItem(STORAGE_KEY_MY_TOKENS)) || []; } catch (e) {}
 
     function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || i18n.en[key]; }
@@ -659,29 +720,29 @@ function playReadyAlarm() {
       }
     });
 
-   function listenToOrderStatus(tokenNum) {
-  db.collection("orders").doc(String(tokenNum)).onSnapshot(doc => {
-    if (doc.exists) {
-      const orderData = doc.data();
-      const prevStatus = liveOrdersMap[tokenNum] ? liveOrdersMap[tokenNum].status : null;
-      liveOrdersMap[tokenNum] = orderData;
+    function listenToOrderStatus(tokenNum) {
+      db.collection("orders").doc(String(tokenNum)).onSnapshot(doc => {
+        if (doc.exists) {
+          const orderData = doc.data();
+          const prevStatus = liveOrdersMap[tokenNum] ? liveOrdersMap[tokenNum].status : null;
+          liveOrdersMap[tokenNum] = orderData;
 
-      // Trigger loud alarm + vibration once when order becomes Ready
-      if (orderData.status === "Ready" && prevStatus !== "Ready" && !alertedReadyTokens.has(tokenNum)) {
-        alertedReadyTokens.add(tokenNum);
-        playReadyAlarm();
-      }
+          // Trigger loud alarm + vibration once when order becomes Ready
+          if (orderData.status === "Ready" && prevStatus !== "Ready" && !alertedReadyTokens.has(tokenNum)) {
+            alertedReadyTokens.add(tokenNum);
+            playReadyAlarm();
+          }
 
-      if (lastCustomerToken === tokenNum) {
-        updateTracker();
-        if (!document.getElementById("downloadBillModal").classList.contains("hidden")) {
-          const isCompulsory = document.getElementById("closeBillModalBtn").classList.contains("hidden");
-          openBillDownloadModal(orderData, isCompulsory);
+          if (lastCustomerToken === tokenNum) {
+            updateTracker();
+            if (!document.getElementById("downloadBillModal").classList.contains("hidden")) {
+              const isCompulsory = document.getElementById("closeBillModalBtn").classList.contains("hidden");
+              openBillDownloadModal(orderData, isCompulsory);
+            }
+          }
         }
-      }
+      });
     }
-  });
-}
 
     function getFlavoursForItem(item) {
       if (item.type === "slush") return slushFlavoursList;
@@ -1149,7 +1210,7 @@ function playReadyAlarm() {
       document.getElementById("downloadBillBtn").textContent = "📥 Download Bill (PNG)";
     }
 
-   function openCustomerHistory() {
+    function openCustomerHistory() {
       const list = document.getElementById("customerHistoryList");
       if (!myTokens.length) {
         list.innerHTML = `<p class="text-center text-xs text-slate-500 py-8">No orders found on this phone yet.</p>`;
@@ -1177,6 +1238,25 @@ function playReadyAlarm() {
 
     applyTranslations();
     renderMenu();
+
+    let introTimer = null;
+    function hideIntroSplash() {
+      const splash = document.getElementById("introSplash");
+      if (!splash || splash.classList.contains("hide-splash")) return;
+      splash.classList.add("hide-splash");
+      // Animate main menu container sliding up
+      const menuGrid = document.getElementById("menuList") || document.querySelector("main");
+      if (menuGrid) {
+        menuGrid.classList.remove("menu-slide-in");
+        void menuGrid.offsetWidth; // trigger reflow
+        menuGrid.classList.add("menu-slide-in");
+      }
+      setTimeout(() => { splash.style.display = "none"; }, 750);
+    }
+
+    window.addEventListener("load", () => {
+      introTimer = setTimeout(hideIntroSplash, 2300); // 2.3 sec auto hide
+    });
   </script>
 </body>
 </html>
