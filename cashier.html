@@ -10,9 +10,73 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Poppins', sans-serif; background-color: #fff7ed; }
+
+    /* Animated Password Lock Screen */
+    #pinLockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at top, #064e3b 0%, #022c22 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    #pinLockScreen.unlock-hide {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+    @keyframes lockShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+    .shake-error { animation: lockShake 0.4s ease-in-out; }
+    @keyframes lockPop {
+      from { opacity: 0; transform: translateY(25px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .lock-card-anim { animation: lockPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Extra Smooth UI Animations */
+    @keyframes cardSlideIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    #pendingGrid > div {
+      animation: cardSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #pendingGrid > div:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
+    }
+    button:active {
+      transform: scale(0.96);
+    }
   </style>
 </head>
 <body class="text-slate-800 pb-16">
+
+  <!-- PASSWORD LOCK SCREEN -->
+  <div id="pinLockScreen">
+    <div id="pinLockCard" class="lock-card-anim bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl text-center border-2 border-emerald-400">
+      <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-emerald-100 flex items-center justify-center text-3xl shadow-inner">
+        🔐
+      </div>
+      <h2 class="text-xl font-extrabold text-slate-900">Cashier Panel</h2>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Enter Password to open Counter POS</p>
+
+      <input id="panelPasswordInput" type="password" onkeydown="if(event.key==='Enter') unlockPanel()" placeholder="Enter password..." class="w-full border-2 border-slate-200 focus:border-emerald-500 rounded-xl px-4 py-3 text-center text-base font-bold tracking-widest focus:outline-none mb-2" />
+      <p id="pinErrorMsg" class="hidden text-xs font-bold text-red-600 mb-3">❌ Wrong password! Try again.</p>
+
+      <button onclick="unlockPanel()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-extrabold py-3 rounded-xl shadow-lg text-sm transition-transform">
+        🔓 Unlock Cashier
+      </button>
+    </div>
+  </div>
 
   <!-- Header -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-orange-200 shadow-sm">
@@ -26,12 +90,13 @@
           <p class="text-[11px] font-semibold text-emerald-600">🟢 Cash & UPI Live Verification</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
         <span id="pendingCount" class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1.5 rounded-full">0 Pending</span>
         <button onclick="openProperCalc()" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm">
           🧮 Calculator
         </button>
         <button onclick="playBeep()" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🔔 Test Sound</button>
+        <button onclick="lockPanel()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold px-2.5 py-1.5 rounded-xl" title="Lock Cashier Panel">🔒 Lock</button>
       </div>
     </div>
   </header>
@@ -148,6 +213,46 @@
   </div>
 
   <script>
+    // ======= CASHIER PASSWORD AAHI SET KARO =======
+    const PANEL_PASSWORD = "cash123";
+    const PANEL_SESSION_KEY = "tgj_unlocked_cashier";
+    // ==============================================
+
+    function unlockPanel() {
+      const input = document.getElementById("panelPasswordInput");
+      const err = document.getElementById("pinErrorMsg");
+      const card = document.getElementById("pinLockCard");
+      const screen = document.getElementById("pinLockScreen");
+
+      if (input.value === PANEL_PASSWORD) {
+        sessionStorage.setItem(PANEL_SESSION_KEY, "true");
+        err.classList.add("hidden");
+        screen.classList.add("unlock-hide");
+        setTimeout(() => { screen.style.display = "none"; }, 450);
+      } else {
+        err.classList.remove("hidden");
+        card.classList.remove("shake-error");
+        void card.offsetWidth;
+        card.classList.add("shake-error");
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    function lockPanel() {
+      sessionStorage.removeItem(PANEL_SESSION_KEY);
+      const screen = document.getElementById("pinLockScreen");
+      const input = document.getElementById("panelPasswordInput");
+      screen.classList.remove("unlock-hide");
+      screen.style.display = "flex";
+      input.value = "";
+      setTimeout(() => input.focus(), 100);
+    }
+
+    if (sessionStorage.getItem(PANEL_SESSION_KEY) === "true") {
+      document.getElementById("pinLockScreen").style.display = "none";
+    }
+
     const firebaseConfig = {
       apiKey: "AIzaSyDVWT890ARVH1yh3k5FMBb5t7fakkVaRJ0",
       authDomain: "the-gola-junction.firebaseapp.com",
