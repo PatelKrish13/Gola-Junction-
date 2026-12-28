@@ -90,6 +90,71 @@
     .card-animate {
       animation: cardSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+    /* ===== MAIN MENU EXTRA ANIMATIONS ===== */
+    /* 1. Animated Moving Gradient Banner */
+    @keyframes bannerGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    main > div:first-child {
+      background-size: 200% 200%;
+      animation: bannerGradient 6s ease infinite;
+    }
+
+    /* 2. Floating Ticket Icon in Banner */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
+    }
+    main > div:first-child > div:last-child {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    /* 3. Menu Cards Hover, Press & Soft Icon Float */
+    #menuList > div {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    #menuList > div:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(249, 115, 22, 0.22);
+      border-color: #fdba74;
+    }
+    #menuList > div:active {
+      transform: scale(0.96);
+    }
+    #menuList > div > div:first-child > div:first-child {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    /* 4. Pop-in Spring Effect for All Modals */
+    @keyframes modalSpring {
+      0% { transform: translateY(35px) scale(0.94); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    #customModal > div,
+    #checkoutModal > div,
+    #downloadBillModal > div,
+    #customerHistoryModal > div {
+      animation: modalSpring 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 5. Floating Cart Bar Bounce + Pulse */
+    @keyframes cartSlideUp {
+      0% { transform: translate(-50%, 50px) scale(0.92); opacity: 0; }
+      100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+    #cartBar:not(.hidden) {
+      animation: cartSlideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 6. Crisp Button Press Feel */
+    button {
+      transition: transform 0.15s ease, opacity 0.2s ease, background-color 0.2s ease;
+    }
+    button:active {
+      transform: scale(0.93);
+    }
   </style>
 </head>
 <body class="text-slate-800 pb-24">
