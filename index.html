@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Gola Junction — Order Menu</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -90,8 +91,8 @@
     .card-animate {
       animation: cardSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+
     /* ===== MAIN MENU EXTRA ANIMATIONS ===== */
-    /* 1. Animated Moving Gradient Banner */
     @keyframes bannerGradient {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
@@ -102,7 +103,6 @@
       animation: bannerGradient 6s ease infinite;
     }
 
-    /* 2. Floating Ticket Icon in Banner */
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
       50% { transform: translateY(-6px) rotate(4deg); }
@@ -111,7 +111,6 @@
       animation: floatSlow 3s ease-in-out infinite;
     }
 
-    /* 3. Menu Cards Hover, Press & Soft Icon Float */
     #menuList > div {
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
     }
@@ -127,7 +126,6 @@
       animation: floatSlow 4s ease-in-out infinite;
     }
 
-    /* 4. Pop-in Spring Effect for All Modals */
     @keyframes modalSpring {
       0% { transform: translateY(35px) scale(0.94); opacity: 0; }
       100% { transform: translateY(0) scale(1); opacity: 1; }
@@ -139,7 +137,6 @@
       animation: modalSpring 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* 5. Floating Cart Bar Bounce + Pulse */
     @keyframes cartSlideUp {
       0% { transform: translate(-50%, 50px) scale(0.92); opacity: 0; }
       100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
@@ -148,15 +145,14 @@
       animation: cartSlideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
-    /* 6. Crisp Button Press Feel */
     button {
       transition: transform 0.15s ease, opacity 0.2s ease, background-color 0.2s ease;
     }
     button:active {
       transform: scale(0.93);
     }
+
     /* ===== NEXT-LEVEL GOLA SHOP ANIMATIONS ===== */
-    /* 1. Falling Ice / Snow Particles */
     #iceParticles {
       position: fixed;
       inset: 0;
@@ -179,7 +175,6 @@
       100% { transform: translateY(105vh) translateX(25px) rotate(360deg); opacity: 0; }
     }
 
-    /* 2. Banner Shimmer Light Sweep */
     main > div:first-child {
       position: relative;
       overflow: hidden;
@@ -200,7 +195,6 @@
       35%, 100% { left: 150%; }
     }
 
-    /* 3. Glowing Pulse on +ADD & Place Order Buttons */
     @keyframes orangeGlow {
       0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.45); }
       50% { box-shadow: 0 0 0 7px rgba(249, 115, 22, 0); }
@@ -210,7 +204,6 @@
     }
     main { position: relative; z-index: 2; }
 
-    /* 4. Order Celebration Confetti */
     .confetti-piece {
       position: fixed;
       width: 9px;
@@ -228,6 +221,9 @@
   </style>
 </head>
 <body class="text-slate-800 pb-24">
+
+  <!-- Falling Ice Particles Layer -->
+  <div id="iceParticles"></div>
 
   <!-- UPGRADED INTRO ANIMATION SPLASH -->
   <div id="introSplash" onclick="hideIntroSplash()">
@@ -247,14 +243,12 @@
 
       <!-- Spinning Dish -->
       <div class="dish-spin relative w-44 h-44 rounded-full border-8 border-dashed border-orange-500 bg-white shadow-2xl flex items-center justify-center">
-        <div class="w-32 h-32 rounded-full border-4 border-amber-300 bg-gradient-to-br from-orange-100 to-rose-100 flex items-center justify-center">
-          <span class="text-5xl">🍽️</span>
-        </div>
+        <div class="w-32 h-32 rounded-full border-4 border-amber-300 bg-gradient-to-br from-orange-100 to-rose-100 flex items-center justify-center"></div>
       </div>
 
-      <!-- Bouncing Gola on Top -->
-      <div class="gola-pop absolute z-10 text-7xl drop-shadow-2xl">
-        🍧
+      <!-- Real Logo on Top -->
+      <div class="gola-pop absolute z-10 w-36 h-36 rounded-full overflow-hidden border-4 border-white shadow-2xl bg-white">
+        <img src="logo.jpg" alt="The Gola Junction" class="w-full h-full object-cover" />
       </div>
     </div>
 
@@ -266,10 +260,8 @@
   <!-- Top Header -->
   <header class="sticky top-0 z-40 glass-header border-b border-orange-200 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-pink-500 to-purple-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md shrink-0">
-          🍧
-        </div>
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="logo.jpg" alt="The Gola Junction Logo" class="w-11 h-11 rounded-xl object-cover shadow-md border border-orange-200 bg-white shrink-0" />
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-extrabold leading-tight text-slate-900 truncate">The Gola Junction</h1>
           <p id="headerSub" class="text-[9px] sm:text-[10px] font-medium text-orange-600 truncate">Smart QR • Live Order</p>
@@ -468,9 +460,12 @@
 
       <div id="printableTicketCard" class="bg-orange-50 border-2 border-dashed border-orange-400 rounded-2xl p-4 text-left mb-4">
         <div class="flex justify-between items-center border-b border-orange-200 pb-2 mb-2">
-          <div>
-            <p class="text-xs font-extrabold text-slate-900">The Gola Junction</p>
-            <p id="billDateText" class="text-[10px] text-slate-500"></p>
+          <div class="flex items-center gap-2">
+            <img src="logo.jpg" alt="Logo" class="w-8 h-8 rounded-lg object-cover border border-orange-200 bg-white" />
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">The Gola Junction</p>
+              <p id="billDateText" class="text-[10px] text-slate-500"></p>
+            </div>
           </div>
           <p id="billTokenText" class="text-2xl font-extrabold text-orange-600">#1</p>
         </div>
@@ -1353,6 +1348,7 @@
       document.getElementById("closeBillModalBtn").classList.toggle("hidden", isCompulsory);
       document.getElementById("downloadBillModal").classList.remove("hidden");
       document.body.classList.add("overflow-hidden");
+      if (isCompulsory) launchConfetti();
     }
 
     async function downloadBillImage() {
@@ -1414,7 +1410,6 @@
       if (introTimer) clearTimeout(introTimer);
       splash.classList.add("hide-splash");
 
-      // Animate every menu card one by one (staggered slide-up)
       const cards = document.querySelectorAll("#menuList > div");
       cards.forEach((card, index) => {
         card.classList.remove("card-animate");
@@ -1427,8 +1422,40 @@
     }
 
     window.addEventListener("load", () => {
-      introTimer = setTimeout(hideIntroSplash, 2900); // ~2.9 sec auto hide
+      introTimer = setTimeout(hideIntroSplash, 2900);
     });
+
+    // 1. Create Falling Ice / Snowflakes
+    (function createIceParticles() {
+      const container = document.getElementById("iceParticles");
+      if (!container) return;
+      const icons = ["❄️", "✦", "•", "🧊"];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement("span");
+        el.className = "ice-flake";
+        el.textContent = icons[i % icons.length];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.fontSize = (8 + Math.random() * 12) + "px";
+        el.style.animationDuration = (6 + Math.random() * 8) + "s";
+        el.style.animationDelay = (Math.random() * 6) + "s";
+        container.appendChild(el);
+      }
+    })();
+
+    // 2. Confetti Burst on Order Confirmation
+    function launchConfetti() {
+      const colors = ["#f97316", "#ec4899", "#8b5cf6", "#10b981", "#facc15", "#38bdf8"];
+      for (let i = 0; i < 45; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti-piece";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        c.style.animationDuration = (1.6 + Math.random() * 1.4) + "s";
+        c.style.animationDelay = (Math.random() * 0.35) + "s";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3200);
+      }
+    }
   </script>
 </body>
 </html>
