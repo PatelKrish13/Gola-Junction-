@@ -307,7 +307,6 @@
   <script>
     // ======= ADMIN PASSWORD AAHI SET KARO =======
     const PANEL_PASSWORD = "gola2026";
-    const PANEL_SESSION_KEY = "tgj_unlocked_admin";
     // ============================================
 
     function unlockPanel() {
@@ -317,7 +316,6 @@
       const screen = document.getElementById("pinLockScreen");
 
       if (input.value === PANEL_PASSWORD) {
-        sessionStorage.setItem(PANEL_SESSION_KEY, "true");
         err.classList.add("hidden");
         screen.classList.add("unlock-hide");
         setTimeout(() => { screen.style.display = "none"; }, 450);
@@ -332,17 +330,12 @@
     }
 
     function lockPanel() {
-      sessionStorage.removeItem(PANEL_SESSION_KEY);
       const screen = document.getElementById("pinLockScreen");
       const input = document.getElementById("panelPasswordInput");
       screen.classList.remove("unlock-hide");
       screen.style.display = "flex";
       input.value = "";
       setTimeout(() => input.focus(), 100);
-    }
-
-    if (sessionStorage.getItem(PANEL_SESSION_KEY) === "true") {
-      document.getElementById("pinLockScreen").style.display = "none";
     }
 
     // Firebase Configuration
