@@ -29,12 +29,14 @@
     .animate-pulse-slow { animation: pulse-ring 2s infinite; }
     #upiQrBox img, #upiQrBox canvas { margin: 0 auto; }
 
-    /* Upgraded Splash Intro Animation */
+    /* ===== COLOURFUL FLAVOUR BURST SPLASH ANIMATION ===== */
     #introSplash {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: radial-gradient(circle at center, #fff7ed 0%, #ffedd5 45%, #fed7aa 100%);
+      background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 30%, #fef9c3 60%, #e0f2fe 100%);
+      background-size: 300% 300%;
+      animation: splashBgShift 4s ease infinite;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -47,6 +49,59 @@
       opacity: 0;
       pointer-events: none;
     }
+    @keyframes splashBgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Spreading Flavour Color Burst Rings */
+    .flavour-wave {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 9999px;
+      opacity: 0;
+      pointer-events: none;
+      animation: flavourSpread 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    @keyframes flavourSpread {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      70% { opacity: 0.35; }
+      100% { transform: scale(3.4); opacity: 0; }
+    }
+
+    /* Rotating Rainbow Aura Behind Logo */
+    .rainbow-aura {
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      border-radius: 9999px;
+      background: conic-gradient(
+        #7c3aed, #ec4899, #f97316, #facc15, #10b981, #06b6d4, #7c3aed
+      );
+      filter: blur(18px);
+      opacity: 0.75;
+      animation: orbitSpin 3.5s linear infinite, glowPulse 1.8s ease-in-out infinite;
+    }
+
+    /* Splash Droplets Bursting Out */
+    .splash-drop {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      opacity: 0;
+      animation: dropShoot 2.2s ease-out infinite;
+    }
+    @keyframes dropShoot {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1); opacity: 0; }
+    }
+
     @keyframes spinDish {
       0% { transform: rotate(0deg) scale(0.4); opacity: 0; }
       25% { opacity: 1; transform: rotate(120deg) scale(1.08); }
@@ -69,8 +124,8 @@
       to { transform: rotate(0deg); }
     }
     @keyframes glowPulse {
-      0%, 100% { transform: scale(0.95); opacity: 0.45; }
-      50% { transform: scale(1.22); opacity: 0.85; }
+      0%, 100% { transform: scale(0.95); opacity: 0.65; }
+      50% { transform: scale(1.18); opacity: 0.95; }
     }
     @keyframes titlePop {
       0% { transform: translateY(20px); opacity: 0; letter-spacing: 0.15em; }
@@ -78,9 +133,8 @@
     }
     .dish-spin { animation: spinDish 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .gola-pop { animation: bounceGola 1.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
-    .orbit-ring { animation: orbitSpin 6s linear infinite; }
-    .orbit-item { animation: counterSpin 6s linear infinite; }
-    .glow-ring { animation: glowPulse 2s ease-in-out infinite; }
+    .orbit-ring { animation: orbitSpin 5s linear infinite; }
+    .orbit-item { animation: counterSpin 5s linear infinite; }
     .title-pop { animation: titlePop 0.9s ease-out 0.35s both; }
 
     /* Staggered Menu Card Sliding Animation */
@@ -225,11 +279,28 @@
   <!-- Falling Ice Particles Layer -->
   <div id="iceParticles"></div>
 
-  <!-- UPGRADED INTRO ANIMATION SPLASH -->
+  <!-- COLOURFUL FLAVOUR BURST INTRO SPLASH -->
   <div id="introSplash" onclick="hideIntroSplash()">
-    <div class="relative flex items-center justify-center w-64 h-64 mb-5">
-      <!-- Soft Glow Ring -->
-      <div class="glow-ring absolute w-48 h-48 rounded-full bg-orange-400/30 blur-xl"></div>
+    <div class="relative flex items-center justify-center w-72 h-72 mb-5">
+      <!-- Spreading Flavour Waves (Kala Khatta, Rose, Mango, Khas, Blue Lagoon) -->
+      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(124,58,237,0.55), transparent 70%); animation-delay: 0s;"></div>
+      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(236,72,153,0.55), transparent 70%); animation-delay: 0.5s;"></div>
+      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(249,115,22,0.55), transparent 70%); animation-delay: 1s;"></div>
+      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(16,185,129,0.5), transparent 70%); animation-delay: 1.5s;"></div>
+      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(6,182,212,0.5), transparent 70%); animation-delay: 2s;"></div>
+
+      <!-- Rotating Rainbow Glow Aura -->
+      <div class="rainbow-aura"></div>
+
+      <!-- Colourful Flavour Syrup Droplets Bursting Out -->
+      <span class="splash-drop bg-purple-600" style="--dx: -125px; --dy: -95px; animation-delay: 0.1s;"></span>
+      <span class="splash-drop bg-pink-500" style="--dx: 130px; --dy: -85px; animation-delay: 0.35s;"></span>
+      <span class="splash-drop bg-amber-400" style="--dx: -140px; --dy: 40px; animation-delay: 0.6s;"></span>
+      <span class="splash-drop bg-emerald-500" style="--dx: 140px; --dy: 55px; animation-delay: 0.85s;"></span>
+      <span class="splash-drop bg-sky-500" style="--dx: -55px; --dy: -140px; animation-delay: 1.1s;"></span>
+      <span class="splash-drop bg-rose-500" style="--dx: 60px; --dy: 135px; animation-delay: 1.35s;"></span>
+      <span class="splash-drop bg-orange-500" style="--dx: -85px; --dy: 120px; animation-delay: 1.6s;"></span>
+      <span class="splash-drop bg-fuchsia-500" style="--dx: 95px; --dy: -125px; animation-delay: 1.85s;"></span>
 
       <!-- Orbiting Flavour Emojis -->
       <div class="orbit-ring absolute inset-0">
@@ -252,8 +323,10 @@
       </div>
     </div>
 
-    <h1 class="title-pop text-3xl font-extrabold text-orange-700 text-center px-4">The Gola Junction</h1>
-    <p class="title-pop text-xs font-bold text-orange-500 mt-1 animate-pulse">Preparing Fresh Menu...</p>
+    <h1 class="title-pop text-3xl font-extrabold bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent text-center px-4">
+      The Gola Junction
+    </h1>
+    <p class="title-pop text-xs font-bold text-orange-600 mt-1 animate-pulse">Preparing Fresh Menu...</p>
     <p class="text-[10px] text-slate-500 mt-8">Tap anywhere to skip</p>
   </div>
 
@@ -525,7 +598,6 @@
 
     const i18n = {
       en: {
-        headerSub: "Smart QR • Live Order",
         bannerTag: "Single Common QR",
         bannerTitle: "Order Your Gola!",
         bannerSub: "Choose your flavours in one tap & get instant Token #.",
@@ -574,7 +646,6 @@
         trackerNamePrefix: "Name:"
       },
       gu: {
-        headerSub: "સ્માર્ટ QR • લાઈવ ઓર્ડર",
         bannerTag: "સિંગલ કોમન QR",
         bannerTitle: "તમારો ગોલા ઓર્ડર કરો!",
         bannerSub: "એક જ ક્લિકમાં ફ્લેવર પસંદ કરો અને ટોકન મેળવો.",
@@ -623,7 +694,6 @@
         trackerNamePrefix: "નામ:"
       },
       hi: {
-        headerSub: "स्मार्ट QR • लाइव ऑर्डर",
         bannerTag: "सिंगल कॉमन QR",
         bannerTitle: "अपना गोला ऑर्डर करें!",
         bannerSub: "एक ही टैप में फ्लेवर चुनें और तुरंत टोकन पाएं।",
@@ -839,7 +909,6 @@
           ? "px-1.5 sm:px-2 py-1 rounded-lg text-[10px] font-extrabold bg-white text-orange-600 shadow-sm transition-all"
           : "px-1.5 sm:px-2 py-1 rounded-lg text-[10px] font-extrabold text-slate-600 transition-all";
       });
-      document.getElementById("headerSub").textContent = t("headerSub");
       document.getElementById("bannerTag").textContent = t("bannerTag");
       document.getElementById("bannerTitle").textContent = t("bannerTitle");
       document.getElementById("bannerSub").textContent = t("bannerSub");
