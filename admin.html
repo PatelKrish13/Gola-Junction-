@@ -18,9 +18,73 @@
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(10px);
     }
+
+    /* Animated Password Lock Screen */
+    #pinLockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    #pinLockScreen.unlock-hide {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+    @keyframes lockShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+    .shake-error { animation: lockShake 0.4s ease-in-out; }
+    @keyframes lockPop {
+      from { opacity: 0; transform: translateY(25px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .lock-card-anim { animation: lockPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Extra Smooth UI Animations */
+    @keyframes cardSlideIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    #kdsNewGrid > div, #kdsReadyGrid > div {
+      animation: cardSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #kdsNewGrid > div:hover, #kdsReadyGrid > div:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
+    }
+    button:active {
+      transform: scale(0.96);
+    }
   </style>
 </head>
 <body class="text-slate-800 pb-16">
+
+  <!-- PASSWORD LOCK SCREEN -->
+  <div id="pinLockScreen">
+    <div id="pinLockCard" class="lock-card-anim bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl text-center border-2 border-orange-400">
+      <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-orange-100 flex items-center justify-center text-3xl shadow-inner">
+        🔐
+      </div>
+      <h2 class="text-xl font-extrabold text-slate-900">Admin Panel</h2>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Enter Password to open Kitchen & Admin</p>
+
+      <input id="panelPasswordInput" type="password" onkeydown="if(event.key==='Enter') unlockPanel()" placeholder="Enter password..." class="w-full border-2 border-slate-200 focus:border-orange-500 rounded-xl px-4 py-3 text-center text-base font-bold tracking-widest focus:outline-none mb-2" />
+      <p id="pinErrorMsg" class="hidden text-xs font-bold text-red-600 mb-3">❌ Wrong password! Try again.</p>
+
+      <button onclick="unlockPanel()" class="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:opacity-95 text-white font-extrabold py-3 rounded-xl shadow-lg text-sm transition-transform">
+        🔓 Unlock Admin
+      </button>
+    </div>
+  </div>
 
   <!-- Top Header -->
   <header class="sticky top-0 z-40 glass-header border-b border-slate-200 shadow-sm">
@@ -35,7 +99,7 @@
         </div>
       </div>
 
-      <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1 flex-wrap">
+      <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1 flex-wrap items-center">
         <button id="tabKds" onclick="switchView('kds')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-orange-600 shadow-sm transition-all relative">
           🖥️ Kitchen KDS
           <span id="kdsBadge" class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold shadow">0</span>
@@ -45,6 +109,9 @@
         </button>
         <button id="tabMenu" onclick="switchView('menu')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-orange-600 transition-all">
           🍔 Menu Manager
+        </button>
+        <button onclick="lockPanel()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-red-600 hover:bg-red-50 transition-all" title="Lock Admin Panel">
+          🔒 Lock
         </button>
       </div>
     </div>
@@ -241,6 +308,46 @@
   </main>
 
   <script>
+    // ======= ADMIN PASSWORD AAHI SET KARO =======
+    const PANEL_PASSWORD = "admin123";
+    const PANEL_SESSION_KEY = "tgj_unlocked_admin";
+    // ============================================
+
+    function unlockPanel() {
+      const input = document.getElementById("panelPasswordInput");
+      const err = document.getElementById("pinErrorMsg");
+      const card = document.getElementById("pinLockCard");
+      const screen = document.getElementById("pinLockScreen");
+
+      if (input.value === PANEL_PASSWORD) {
+        sessionStorage.setItem(PANEL_SESSION_KEY, "true");
+        err.classList.add("hidden");
+        screen.classList.add("unlock-hide");
+        setTimeout(() => { screen.style.display = "none"; }, 450);
+      } else {
+        err.classList.remove("hidden");
+        card.classList.remove("shake-error");
+        void card.offsetWidth;
+        card.classList.add("shake-error");
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    function lockPanel() {
+      sessionStorage.removeItem(PANEL_SESSION_KEY);
+      const screen = document.getElementById("pinLockScreen");
+      const input = document.getElementById("panelPasswordInput");
+      screen.classList.remove("unlock-hide");
+      screen.style.display = "flex";
+      input.value = "";
+      setTimeout(() => input.focus(), 100);
+    }
+
+    if (sessionStorage.getItem(PANEL_SESSION_KEY) === "true") {
+      document.getElementById("pinLockScreen").style.display = "none";
+    }
+
     // Firebase Configuration
     const firebaseConfig = {
       apiKey: "AIzaSyDVWT890ARVH1yh3k5FMBb5t7fakkVaRJ0",
