@@ -137,6 +137,79 @@
     .orbit-item { animation: counterSpin 5s linear infinite; }
     .title-pop { animation: titlePop 0.9s ease-out 0.35s both; }
 
+    /* ===== SUPER-CHARGED CINEMA SPLASH ANIMATIONS ===== */
+    /* 1. Rotating Rainbow Sunburst Rays */
+    .sunburst-rays {
+      position: absolute;
+      width: 180vmax;
+      height: 180vmax;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(249, 115, 22, 0.14) 0deg 15deg,
+        rgba(236, 72, 153, 0.12) 15deg 30deg,
+        rgba(124, 58, 237, 0.12) 30deg 45deg,
+        rgba(6, 182, 212, 0.12) 45deg 60deg,
+        rgba(16, 185, 129, 0.12) 60deg 75deg,
+        rgba(250, 204, 21, 0.14) 75deg 90deg
+      );
+      animation: orbitSpin 18s linear infinite;
+      pointer-events: none;
+    }
+
+    /* 2. Reverse Outer Orbit Ring */
+    .orbit-ring-reverse {
+      animation: counterSpin 7s linear infinite;
+    }
+    .orbit-item-reverse {
+      animation: orbitSpin 7s linear infinite;
+    }
+
+    /* 3. Logo Elastic Breathing Glow */
+    @keyframes logoBeat {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 25px rgba(249, 115, 22, 0.65), 0 0 55px rgba(236, 72, 153, 0.45); }
+      50% { transform: scale(1.07); box-shadow: 0 0 40px rgba(124, 58, 237, 0.75), 0 0 75px rgba(6, 182, 212, 0.55); }
+    }
+    .logo-super-glow {
+      animation: bounceGola 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, logoBeat 1.8s ease-in-out 1.2s infinite;
+    }
+
+    /* 4. Twinkling Sparkle Stars */
+    .sparkle-star {
+      position: absolute;
+      font-size: 18px;
+      animation: twinklePop 1.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes twinklePop {
+      0%, 100% { transform: scale(0.4) rotate(0deg); opacity: 0.2; }
+      50% { transform: scale(1.3) rotate(45deg); opacity: 1; }
+    }
+
+    /* 5. Rainbow Loading Progress Bar */
+    .loader-track {
+      width: 210px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 9999px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+    .loader-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #7c3aed, #ec4899, #f97316, #facc15, #10b981, #06b6d4);
+      background-size: 200% 100%;
+      animation: fillProgress 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards, bannerGradient 1.5s linear infinite;
+    }
+    @keyframes fillProgress {
+      0% { width: 0%; }
+      40% { width: 55%; }
+      75% { width: 85%; }
+      100% { width: 100%; }
+    }
+
     /* Staggered Menu Card Sliding Animation */
     @keyframes cardSlideUp {
       from { transform: translateY(40px) scale(0.96); opacity: 0; }
@@ -279,37 +352,54 @@
   <!-- Falling Ice Particles Layer -->
   <div id="iceParticles"></div>
 
-  <!-- COLOURFUL FLAVOUR BURST INTRO SPLASH -->
+  <!-- SUPER-CHARGED CINEMA SPLASH INTRO -->
   <div id="introSplash" onclick="hideIntroSplash()">
-    <div class="relative flex items-center justify-center w-72 h-72 mb-5">
-      <!-- Spreading Flavour Waves (Kala Khatta, Rose, Mango, Khas, Blue Lagoon) -->
-      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(124,58,237,0.55), transparent 70%); animation-delay: 0s;"></div>
-      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(236,72,153,0.55), transparent 70%); animation-delay: 0.5s;"></div>
-      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(249,115,22,0.55), transparent 70%); animation-delay: 1s;"></div>
-      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(16,185,129,0.5), transparent 70%); animation-delay: 1.5s;"></div>
-      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(6,182,212,0.5), transparent 70%); animation-delay: 2s;"></div>
+    <!-- Rotating Rainbow Sunburst Background -->
+    <div class="sunburst-rays"></div>
+
+    <!-- Twinkling Sparkle Stars -->
+    <span class="sparkle-star" style="top: 16%; left: 18%; animation-delay: 0s;">✨</span>
+    <span class="sparkle-star" style="top: 22%; right: 16%; animation-delay: 0.4s;">🌟</span>
+    <span class="sparkle-star" style="bottom: 24%; left: 14%; animation-delay: 0.8s;">💫</span>
+    <span class="sparkle-star" style="bottom: 18%; right: 20%; animation-delay: 1.2s;">✨</span>
+    <span class="sparkle-star" style="top: 48%; left: 8%; animation-delay: 0.6s;">❄️</span>
+    <span class="sparkle-star" style="top: 42%; right: 9%; animation-delay: 1s;">❄️</span>
+
+    <div class="relative flex items-center justify-center w-80 h-80 mb-4 z-10">
+      <!-- Spreading Flavour Waves -->
+      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(124,58,237,0.6), transparent 70%); animation-delay: 0s;"></div>
+      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(236,72,153,0.6), transparent 70%); animation-delay: 0.45s;"></div>
+      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(249,115,22,0.6), transparent 70%); animation-delay: 0.9s;"></div>
+      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(16,185,129,0.55), transparent 70%); animation-delay: 1.35s;"></div>
+      <div class="flavour-wave" style="background: radial-gradient(circle, rgba(6,182,212,0.55), transparent 70%); animation-delay: 1.8s;"></div>
 
       <!-- Rotating Rainbow Glow Aura -->
       <div class="rainbow-aura"></div>
 
       <!-- Colourful Flavour Syrup Droplets Bursting Out -->
-      <span class="splash-drop bg-purple-600" style="--dx: -125px; --dy: -95px; animation-delay: 0.1s;"></span>
-      <span class="splash-drop bg-pink-500" style="--dx: 130px; --dy: -85px; animation-delay: 0.35s;"></span>
-      <span class="splash-drop bg-amber-400" style="--dx: -140px; --dy: 40px; animation-delay: 0.6s;"></span>
-      <span class="splash-drop bg-emerald-500" style="--dx: 140px; --dy: 55px; animation-delay: 0.85s;"></span>
-      <span class="splash-drop bg-sky-500" style="--dx: -55px; --dy: -140px; animation-delay: 1.1s;"></span>
-      <span class="splash-drop bg-rose-500" style="--dx: 60px; --dy: 135px; animation-delay: 1.35s;"></span>
-      <span class="splash-drop bg-orange-500" style="--dx: -85px; --dy: 120px; animation-delay: 1.6s;"></span>
-      <span class="splash-drop bg-fuchsia-500" style="--dx: 95px; --dy: -125px; animation-delay: 1.85s;"></span>
+      <span class="splash-drop bg-purple-600" style="--dx: -140px; --dy: -105px; animation-delay: 0.1s;"></span>
+      <span class="splash-drop bg-pink-500" style="--dx: 145px; --dy: -95px; animation-delay: 0.3s;"></span>
+      <span class="splash-drop bg-amber-400" style="--dx: -155px; --dy: 45px; animation-delay: 0.55s;"></span>
+      <span class="splash-drop bg-emerald-500" style="--dx: 155px; --dy: 60px; animation-delay: 0.8s;"></span>
+      <span class="splash-drop bg-sky-500" style="--dx: -60px; --dy: -155px; animation-delay: 1.05s;"></span>
+      <span class="splash-drop bg-rose-500" style="--dx: 65px; --dy: 150px; animation-delay: 1.3s;"></span>
+      <span class="splash-drop bg-orange-500" style="--dx: -95px; --dy: 135px; animation-delay: 1.55s;"></span>
+      <span class="splash-drop bg-fuchsia-500" style="--dx: 105px; --dy: -135px; animation-delay: 1.8s;"></span>
 
-      <!-- Orbiting Flavour Emojis -->
-      <div class="orbit-ring absolute inset-0">
+      <!-- Outer Orbit Ring (Reverse Spin) -->
+      <div class="orbit-ring-reverse absolute -inset-2">
+        <span class="orbit-item-reverse absolute top-2 left-10 text-xl drop-shadow">🍓</span>
+        <span class="orbit-item-reverse absolute bottom-2 right-10 text-xl drop-shadow">🍍</span>
+        <span class="orbit-item-reverse absolute top-2 right-10 text-xl drop-shadow">🍋</span>
+        <span class="orbit-item-reverse absolute bottom-2 left-10 text-xl drop-shadow">🥝</span>
+      </div>
+
+      <!-- Inner Orbit Ring -->
+      <div class="orbit-ring absolute inset-4">
         <span class="orbit-item absolute top-0 left-1/2 -translate-x-1/2 text-2xl drop-shadow">🍇</span>
         <span class="orbit-item absolute bottom-0 left-1/2 -translate-x-1/2 text-2xl drop-shadow">🥭</span>
         <span class="orbit-item absolute left-0 top-1/2 -translate-y-1/2 text-2xl drop-shadow">🌹</span>
         <span class="orbit-item absolute right-0 top-1/2 -translate-y-1/2 text-2xl drop-shadow">🍫</span>
-        <span class="orbit-item absolute top-7 right-7 text-xl drop-shadow">🍊</span>
-        <span class="orbit-item absolute bottom-7 left-7 text-xl drop-shadow">🧊</span>
       </div>
 
       <!-- Spinning Dish -->
@@ -317,17 +407,24 @@
         <div class="w-32 h-32 rounded-full border-4 border-amber-300 bg-gradient-to-br from-orange-100 to-rose-100 flex items-center justify-center"></div>
       </div>
 
-      <!-- Real Logo on Top -->
-      <div class="gola-pop absolute z-10 w-36 h-36 rounded-full overflow-hidden border-4 border-white shadow-2xl bg-white">
+      <!-- Real Logo on Top with Elastic Glow -->
+      <div class="logo-super-glow absolute z-10 w-36 h-36 rounded-full overflow-hidden border-4 border-white bg-white">
         <img src="logo.jpg" alt="The Gola Junction" class="w-full h-full object-cover" />
       </div>
     </div>
 
-    <h1 class="title-pop text-3xl font-extrabold bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent text-center px-4">
-      The Gola Junction
-    </h1>
-    <p class="title-pop text-xs font-bold text-orange-600 mt-1 animate-pulse">Preparing Fresh Menu...</p>
-    <p class="text-[10px] text-slate-500 mt-8">Tap anywhere to skip</p>
+    <div class="relative z-10 flex flex-col items-center">
+      <h1 class="title-pop text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent text-center px-4 drop-shadow-sm">
+        The Gola Junction
+      </h1>
+      <p class="title-pop text-xs font-extrabold text-orange-600 mt-1 mb-3 tracking-wide animate-pulse">
+        🍧 Preparing Fresh Flavours...
+      </p>
+      <div class="loader-track">
+        <div class="loader-fill"></div>
+      </div>
+      <p class="text-[10px] font-semibold text-slate-500 mt-6">Tap anywhere to skip</p>
+    </div>
   </div>
 
   <!-- Top Header -->
