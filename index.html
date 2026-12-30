@@ -31,31 +31,22 @@
     .animate-pulse-slow { animation: pulse-ring 2s infinite; }
     #upiQrBox img, #upiQrBox canvas { margin: 0 auto; }
 
-    /* ===== COLOURFUL FLAVOUR BURST SPLASH ANIMATION ===== */
+    /* ===== COLOURFUL FLAVOUR BURST SPLASH ANIMATION (GLITCH-FREE) ===== */
     #introSplash {
       position: fixed;
       inset: 0;
-      z-index: 100;
+      z-index: 9999;
       background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 30%, #fef9c3 60%, #e0f2fe 100%);
-      background-size: 300% 300%;
-      animation: splashBgShift 4s ease infinite;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      will-change: transform, opacity;
-      transition: opacity 0.55s ease, transform 0.55s ease;
+      transition: opacity 0.45s ease;
     }
     #introSplash.hide-splash {
-      transform: scale(1.03);
       opacity: 0;
       pointer-events: none;
-    }
-    @keyframes splashBgShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
     }
 
     /* Spreading Flavour Color Burst Rings */
@@ -74,18 +65,15 @@
       100% { transform: scale(3.4); opacity: 0; }
     }
 
-    /* Rotating Rainbow Aura Behind Logo */
+    /* Clean Radial Aura Behind Logo (No heavy blur filter) */
     .rainbow-aura {
       position: absolute;
       width: 210px;
       height: 210px;
       border-radius: 9999px;
-      background: conic-gradient(
-        #7c3aed, #ec4899, #f97316, #facc15, #10b981, #06b6d4, #7c3aed
-      );
-      filter: blur(18px);
-      opacity: 0.75;
-      animation: orbitSpin 3.5s linear infinite, glowPulse 1.8s ease-in-out infinite;
+      background: radial-gradient(circle, rgba(236,72,153,0.45) 0%, rgba(124,58,237,0.35) 45%, rgba(249,115,22,0.25) 70%, transparent 100%);
+      opacity: 0.9;
+      animation: glowPulse 1.8s ease-in-out infinite;
     }
 
     /* Splash Droplets Bursting Out */
@@ -227,10 +215,13 @@
       animation: floatSlow 3s ease-in-out infinite;
     }
 
+    main {
+      position: relative;
+      z-index: 2;
+      isolation: isolate;
+    }
     #menuList > div {
-      will-change: transform, opacity;
-      transform: translateZ(0);
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     #menuList > div:hover {
       transform: translateY(-4px);
@@ -317,7 +308,6 @@
     #placeOrderBtn, #downloadBillBtn {
       animation: orangeGlow 2.2s infinite;
     }
-    main { position: relative; z-index: 2; }
 
     .confetti-piece {
       position: fixed;
@@ -1636,7 +1626,7 @@
       if (!splash || splash.classList.contains("hide-splash")) return;
       if (introTimer) clearTimeout(introTimer);
       splash.classList.add("hide-splash");
-      setTimeout(() => { splash.style.display = "none"; }, 600);
+      setTimeout(() => { splash.style.display = "none"; }, 500);
     }
 
     window.addEventListener("load", () => {
